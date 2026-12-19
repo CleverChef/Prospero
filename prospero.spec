@@ -14,6 +14,11 @@ _HIDDEN_IMPORTS = [
     "lzma",  # needed on both platforms for .tar.xz updates
 ]
 
+_DATAS = [("assets", "assets")]
+if not _IS_WINDOWS:
+    # Shipped so _recent_fetch can install the built-in XBEL reader into the data dir.
+    _DATAS.append(("scripts/recent_fetch/linux.py", "scripts/recent_fetch"))
+
 if not _IS_WINDOWS:
     _HIDDEN_IMPORTS += [
         "pynput.keyboard._xorg",
@@ -26,7 +31,7 @@ a = Analysis(
     ["src/main.py"],
     pathex=[],
     binaries=[],
-    datas=[("assets", "assets")],
+    datas=_DATAS,
     # pydantic sometimes needs explicit hints; lzma is used by tarfile for .tar.xz updates.
     hiddenimports=_HIDDEN_IMPORTS,
     hookspath=[],

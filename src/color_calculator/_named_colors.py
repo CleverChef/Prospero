@@ -17,7 +17,6 @@ import tomli_w
 from coloraide.css import color_names as _color_names
 from coloraide.css.parse import tokenize_css
 
-from constants import APPLICATION_NAME
 from platform_specific.paths import config_dir
 
 logger = logging.getLogger(__name__)

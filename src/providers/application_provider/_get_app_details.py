@@ -15,9 +15,9 @@ from ._types import AppDetail
 logger = logging.getLogger(__name__)
 
 if IS_WINDOWS:
-    from .windows.apps import build_app_list, get_recent_files, supports_recent_files
+    from .windows.apps import add_recent_files, build_app_list, supports_recent_files
 elif IS_LINUX:
-    from .linux.apps import build_app_list, get_recent_files, supports_recent_files
+    from .linux.apps import add_recent_files, build_app_list, supports_recent_files
 else:
     raise UnsupportedPlatformError("application discovery")
 
@@ -25,21 +25,21 @@ else:
 class AppDetailsFetcher(Thread):
     def __init__(self, callback: Callable[[list[AppDetail]], None]) -> None:
         super().__init__()
-        self.still_fetching: bool = False
+        self.fetching: bool = False
         self._callback: Callable[[list[AppDetail]], None] = callback
 
     @override
     def run(self) -> None:
         """Retrieves details of apps and included shortcuts and calls given callback."""
         recent_on = supports_recent_files and conf.providers.app_provider.show_recent_files.value
-        self.still_fetching = recent_on
+        self.fetching = True
         details = build_app_list()
         self._callback(details)  # give app list. finding recent takes a while
-        self.still_fetching = False
+        self.fetching = False
 
         if recent_on:
             try:
-                recent = get_recent_files(details)
+                recent = add_recent_files(details)
                 if recent:
                     self._callback(recent)
             except Exception:
@@ -48,4 +48,10 @@ class AppDetailsFetcher(Thread):
         logger.info("App details fetching finished")
 
 
-__all__ = ["AppDetail", "AppDetailsFetcher", "build_app_list", "get_recent_files", "supports_recent_files"]
+__all__ = [
+    "AppDetail",
+    "AppDetailsFetcher",
+    "build_app_list",
+    "add_recent_files",
+    "supports_recent_files",
+]

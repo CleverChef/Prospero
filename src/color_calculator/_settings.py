@@ -18,7 +18,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from tomli_w import dumps as toml_dumps
 
 from config_models import BaseCategory, ChangeEvent, ConfigValue, Observable
-from constants import APPLICATION_NAME
 from platform_specific.paths import config_dir
 
 from ._named_colors import DEFAULT_NAMED_COLORS_FILE

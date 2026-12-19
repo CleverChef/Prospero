@@ -235,7 +235,7 @@ def _iter_recent_file_paths(doc_path: Path, deadline: float) -> list[Path]:
 _PARSED_CACHE: dict[Path, list[Path]] = {}
 
 
-def get_recent_files(details: list[AppDetail]) -> list[AppDetail]:
+def add_recent_files(details: list[AppDetail]) -> list[AppDetail]:
     "Fills recent_file on each app matched to a jump list and returns the list."
     _patch_pylnk3()
     prefixes = _jumplist_prefixes()

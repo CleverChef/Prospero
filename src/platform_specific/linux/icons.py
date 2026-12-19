@@ -3,8 +3,7 @@
 It is deliberately thread-safe: ``QImage`` can be created off the GUI thread, unlike ``QPixmap``.
 """
 
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QIcon, QImage, QPainter
+from PySide6.QtGui import QIcon, QImage
 
 from data_objects import IconLoadMethod, LoadMethod
 
@@ -20,19 +19,10 @@ def load_icon(icon_load_method: IconLoadMethod, size: int = 32) -> QImage | None
     method, path = icon_load_method.load_method, icon_load_method.file_path
 
     if method is LoadMethod.linux_find and (lf := icon_load_method.linux_find) is not None:
+        from ..icons import qicon_to_qimage
+
         ic = QIcon.fromTheme(lf)
-        si = QSize(0, 0)
-        for si in sorted(ic.availableSizes(), key=lambda x: x.width()):
-            if si.width() < size:
-                continue
-            break
-        if si == QSize(0, 0):
-            return None
-        img = QImage(si, QImage.Format.Format_ARGB32_Premultiplied)
-        img.fill(Qt.GlobalColor.transparent)
-        with QPainter(img) as p:
-            ic.paint(p, img.rect())
-        return img
+        return qicon_to_qimage(ic, size)
 
     if method in {LoadMethod.default, LoadMethod.loading} or path is None:
         return None

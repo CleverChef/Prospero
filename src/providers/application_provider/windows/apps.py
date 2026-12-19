@@ -150,14 +150,14 @@ def build_app_list() -> list[AppDetail]:
     return full_list
 
 
-def get_recent_files(details: list[AppDetail]) -> list[AppDetail]:
+def add_recent_files(details: list[AppDetail]) -> list[AppDetail]:
     "Fills recent_files on each app from its Windows jump list. Modifies and returns details."
     t1 = time.perf_counter()
-    from ._recents import get_recent_files as _get_recent_files
+    from ._recents import add_recent_files as _add_recent_files
 
-    res = _get_recent_files(details)
+    res = _add_recent_files(details)
     logger.debug(f"recent files retrieving took: {time.perf_counter() - t1}")
     return res
 
 
-__all__ = ["build_app_list", "get_recent_files", "supports_recent_files"]
+__all__ = ["build_app_list", "add_recent_files", "supports_recent_files"]

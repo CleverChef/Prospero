@@ -146,9 +146,9 @@ def build_app_list() -> list[AppDetail]:
     return details
 
 
-def get_recent_files(details: list[AppDetail]) -> list[AppDetail]:
-    """No-op: freedesktop has no jump-list equivalent implemented here."""
+def add_recent_files(details: list[AppDetail]) -> list[AppDetail]:
+    """No-op: recent files are not provided by the Linux app backend."""
     return details
 
 
-__all__ = ["build_app_list", "get_recent_files", "supports_recent_files"]
+__all__ = ["build_app_list", "add_recent_files", "supports_recent_files"]

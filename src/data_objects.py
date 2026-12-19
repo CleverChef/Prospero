@@ -12,7 +12,7 @@ Currently defines:
 
 from enum import Enum, auto
 from pathlib import Path
-from typing import ClassVar, override
+from typing import ClassVar, Literal, override
 
 
 class LoadMethod(Enum):
@@ -26,6 +26,10 @@ class LoadMethod(Enum):
     "Loads the icon from icon/image file path."
     linux_find = auto()
     "Finds the icon in linux enviroment."
+    q_file_icon_provider = auto()
+    "Fetch the icon from QFileIconProvider. (IconType.File)"
+    from_q_mime_type = auto()
+    "Fetch icon using mime type of given file_path file."
     default = auto()
     "Shows the default icon. (Doesn't look for any icons)"
     loading = auto()
@@ -44,6 +48,9 @@ class IconLoadMethod:
     file_path: Path | None = None
     app_id: str | None = None
     linux_find: str | None = None
+    q_icon_provider_type: (
+        Literal["Computer", "Desktop", "Trashcan", "Network", "Drive", "Folder", "File"] | None
+    ) = None
 
     def __new__(
         cls,

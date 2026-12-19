@@ -665,12 +665,47 @@ Show recently used files as extra results, so you can reopen them quickly.
 
 This is off by default. Turn on `providers.app_provider.show_recent_files` in the config (or via settings when available). Recent items then appear as `App Name Recent: file`.
 
-Currently Windows only.
+On Windows, recents come from each app's Jump Lists automatically. On a platform without a built-in source, create `recent_fetch_methods.json` in the config directory (the folder that holds `Prospero.toml`). It lists the methods Prospero should run to discover recents:
+
+```json
+[
+  {
+    "app": null,
+    "mode": "pyp",
+    "command": "/home/me/.local/share/Prospero/scripts/recent_fetch/linux.py"
+  },
+  {
+    "app": "org.kde.dolphin",
+    "mode": "shell",
+    "command": ["recent-files", "--json"]
+  }
+]
+```
+
+A ready-made `linux.py` reads the freedesktop `recently-used.xbel` list. It ships with Linux builds and is refreshed at `<data-dir>/scripts/recent_fetch/linux.py` on startup; that is the path used in the default config. The copy is managed by Prospero, so add a separate script and config entry instead of editing it.
+
+Each entry has:
+
+- `app` — the app id or path these recents belong to, or `null` when the method returns recents for every app and Prospero filters them.
+- `mode` — `shell` runs `command` and reads its stdout; `pys` evaluates an inline Python expression; `pyp` executes a Python file and reads its stdout (or uses the value of a single expression).
+- `command` — shell command (a string goes through the shell, a list is executed directly), inline Python expression, or path to a Python file.
+
+Shell and Python methods must produce JSON text: a list of objects with `app` (which app the file belongs to), `name` (the label shown in results), `file` (the file path), and `command` (how to open the file).
+
+The XBEL reader expands desktop `Exec` field codes (`%f`, `%F`, `%u`, `%U`, `%c`, `%%`), drops `%i`/`%k`, and skips documents that no longer exist and non-file URLs such as `trash:`.
+
+Results are cached, so a method runs once per app for the lifetime of the process. Methods execute code from the config file, so only keep commands and scripts you trust there.
+
+> **Note:** the config-driven fetcher is not connected to a platform backend yet, so `recent_fetch_methods.json` currently has no user-visible effect.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Recent items are read from Windows Jump Lists (`src/providers/application_provider/windows/_recents.py`) and merged into the app results when the setting is enabled. The feature is gated behind `IS_WINDOWS`, so on Linux it is simply skipped.
+Windows recents come from Jump Lists (`src/providers/application_provider/windows/_recents.py`). Config-driven sources are handled by `src/providers/application_provider/_recent_fetch.py`, which registers `recent_fetch_methods.json` through `src/configs/individual_configs.py`, validates results with `pydantic`, caches them per method, and runs shell commands through `utils.process.run` so launcher environment variables do not leak into child processes.
+
+The built-in scripts live in `scripts/recent_fetch/` in the source tree and are packaged into the PyInstaller bundle by `prospero.spec`. `_bundled_script_path()` resolves the source path (`<repo>/scripts/recent_fetch/`) or the frozen path (`<_MEIPASS>/scripts/recent_fetch/`), and `_ensure_script_installed()` keeps a current copy in the user data directory, replacing stale copies when the app is updated. If the installed copy is later removed, `pyp` falls back to the bundled script. Python scripts are executed in-process with stdout captured; shell methods use `utils.process.run`.
+
+The config-driven fetcher is not connected to a platform backend yet: Linux still has `supports_recent_files = False` and its `add_recent_files` is unfinished.
 </details>
 </details>
 
@@ -1069,6 +1104,22 @@ Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows
 <summary><b>Developer notes</b></summary>
 
 `src/configs/_configs.py` defines the `Configs` model using `pydantic` and `pydantic-settings`, with a TOML source and `tomli-w` for writing. A singleton `CONFIGS` is created at import.
+</details>
+</details>
+
+### Per-feature config files _implemented_
+
+Some features keep a small config file of their own next to the main `Prospero.toml`.
+
+<details>
+<summary><b>How to use</b></summary>
+
+Feature configs live in the same config directory (`~/.config/Prospero` on Linux, `%USERPROFILE%\.config\Prospero` on Windows). Prospero creates each file with defaults the first time the feature runs and never overwrites your edits. They are plain JSON today. See [Recent files](#recent-files-implemented) for `recent_fetch_methods.json`.
+
+<details>
+<summary><b>Developer notes</b></summary>
+
+`src/configs/individual_configs.py` provides `register_config_file(name, default)`. It creates the file atomically through `platform_specific.paths.write_text_atomic` (including parent directories), rejects names that would escape the config directory, and returns the absolute `Path`. Registering the same name twice raises `ValueError`, so register once at module import and use `get_config_file(name)` for lookups elsewhere.
 </details>
 </details>
 
