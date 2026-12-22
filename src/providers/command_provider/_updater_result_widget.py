@@ -37,6 +37,7 @@ class AutoInstallToggle(QAbstractButton):
         super().__init__(parent)
 
         self.state: bool = False
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus) # TODO: Tab focused from UpdaterResultWidget only when widget is expanded.
 
         _ = self.setProperty("_bg_color", self.palette().button().color())
         self._color_anim: QPropertyAnimation = QPropertyAnimation(self, b"_bg_color", self)
