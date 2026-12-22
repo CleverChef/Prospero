@@ -36,7 +36,7 @@ APPLICATION_PATH = Path(sys.executable)
 "Path of the .exe file if frozen, otherwise path of python.exe"
 
 # region Github repository details
-REPO_OWNER = "VasigaranAndAngel"
+REPO_OWNER = "CleverChef"
 REPO_NAME = "Prospero"
 # endregion
 
