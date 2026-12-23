@@ -49,7 +49,7 @@ def _desktop_files() -> list[Path]:
         if not app_dir.is_dir():
             continue
         try:
-            entries = sorted(app_dir.glob("*.desktop"))
+            entries = sorted(app_dir.glob("**/*.desktop"))
         except OSError:
             continue
         for path in entries:
