@@ -1,8 +1,8 @@
 """Discover launchable applications on freedesktop systems (Linux/BSD).
 
-Reads ``.desktop`` entries from the XDG data directories, resolves their icons to real
-files (so no desktop-theme lookup is needed at draw time) and builds :class:`AppDetail`
-objects. This is the Linux counterpart of the Windows Start Menu / UWP scan.
+Reads ``.desktop`` entries (and their desktop actions) from the XDG data directories and
+builds :class:`AppDetail` objects. This is the Linux counterpart of the Windows Start Menu
+/ UWP scan.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ _ALLOWED_TYPES = {"Application", "Link"}
 
 T = TypeVar("T")
 
+
 def _data_home() -> Path:
     return Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
 
@@ -41,7 +42,7 @@ def _data_dirs() -> list[Path]:
 
 
 def _desktop_files() -> list[Path]:
-    """``.desktop`` files, XDG precedence: user dir first, first name wins."""
+    """``.desktop`` files, XDG precedence: user dir first, first desktop ID wins."""
     seen: set[str] = set()
     files: list[Path] = []
     for base in [_data_home(), *_data_dirs()]:
@@ -53,24 +54,26 @@ def _desktop_files() -> list[Path]:
         except OSError:
             continue
         for path in entries:
-            if path.name in seen:
+            try:
+                desktop_id = path.relative_to(app_dir).as_posix().replace("/", "-")
+            except ValueError:
+                desktop_id = path.name
+            if desktop_id in seen:
                 continue
-            seen.add(path.name)
+            seen.add(desktop_id)
             files.append(path)
     return files
 
 
-def _read_entry(path: Path) -> configparser.SectionProxy | None:
-    """Parse the ``[Desktop Entry]`` section, or None when missing/unreadable."""
+def _read_parser(path: Path) -> configparser.ConfigParser | None:
+    """Parse a desktop entry file, or None when unreadable."""
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     try:
         _ = parser.read(path, encoding="utf-8")
     except (configparser.Error, OSError, UnicodeDecodeError) as e:
         logger.debug("Skipping unreadable desktop file %s: %s", path, e)
         return None
-    if "Desktop Entry" not in parser:
-        return None
-    return parser["Desktop Entry"]
+    return parser
 
 
 def _get(entry: configparser.SectionProxy, key: str, default: str | T = "") -> str | T:
@@ -101,46 +104,90 @@ def _clean_exec(exec_line: str) -> list[str]:
     return cleaned
 
 
-def build_app_list() -> list[AppDetail]:
-    """Build app details from XDG ``.desktop`` entries."""
-    details: list[AppDetail] = []
-    for path in _desktop_files():
-        entry = _read_entry(path)
-        if entry is None:
-            continue
+def _parse_actions(entry: configparser.SectionProxy) -> list[str]:
+    """Return desktop action IDs from an ``Actions`` key."""
+    raw = _get(entry, "Actions", "").strip()
+    if not raw:
+        return []
+    if ";" in raw:
+        return [action for part in raw.split(";") if (action := part.strip())]
+    return [raw]
 
+
+def _build_app(
+    entry: configparser.SectionProxy,
+    path: Path,
+    *,
+    main_entry: bool,
+    fallback_icon: IconLoadMethod | None = None,
+    name_prefix: str = "",
+) -> AppDetail | None:
+    """Build an ``AppDetail`` from a desktop entry section, or ``None`` when not launchable."""
+    if main_entry:
         entry_type = _get(entry, "Type", "Application")
         if entry_type not in _ALLOWED_TYPES:
-            continue
+            return None
         if _get(entry, "NoDisplay").lower() in {"true", "1"}:
-            continue
+            return None
         if _get(entry, "Hidden").lower() in {"true", "1"}:
-            continue
-        if _get(entry, "Terminal").lower() in {"true", "1"}:
-            # Launching a terminal app without a terminal would just fail silently.
-            # TODO: Run default or specified in config shell to execute it.
+            return None
+    if _get(entry, "Terminal").lower() in {"true", "1"}:
+        # Launching a terminal app without a terminal would just fail silently.
+        # TODO: Run default or specified in config shell to execute it.
+        return None
+
+    argv = _clean_exec(_get(entry, "Exec"))
+    if not argv:
+        return None
+    launch = Launch(["setsid", "-f", "systemd-run", "--user", "--scope", "--", *argv])
+
+    name = _get(entry, "Name") or path.stem
+    if name_prefix:
+        name = f"{name_prefix}: {name}"
+    comment = _get(entry, "Comment", default=None)
+    icon_name = _get(entry, "Icon")
+    icon = (
+        IconLoadMethod(LoadMethod.linux_find, linux_find=icon_name) if icon_name else fallback_icon
+    )
+
+    return AppDetail(
+        app_name=name,
+        description=comment,
+        type="desktop",
+        path=path,
+        icon=icon,
+        launch=launch,
+    )
+
+
+def build_app_list() -> list[AppDetail]:
+    """Build app details from XDG ``.desktop`` entries, including desktop actions."""
+    details: list[AppDetail] = []
+
+    for path in _desktop_files():
+        parser = _read_parser(path)
+        if parser is None or "Desktop Entry" not in parser:
             continue
 
-        argv = _clean_exec(_get(entry, "Exec"))
-        if not argv:
+        entry = parser["Desktop Entry"]
+        detail = _build_app(entry, path, main_entry=True)
+        if detail is None:
             continue
-        launch = Launch(["setsid", "-f", "systemd-run", "--user", "--scope", "--", *argv])
+        details.append(detail)
 
-        name = _get(entry, "Name") or path.stem
-        comment = _get(entry, "Comment", default=None)
-        icon_name = _get(entry, "Icon")
-        icon = IconLoadMethod(LoadMethod.linux_find, linux_find=icon_name)
-
-        details.append(
-            AppDetail(
-                app_name=name,
-                description=comment,
-                type="desktop",
-                path=path,
-                icon=icon,
-                launch=launch,
+        for action in _parse_actions(entry):
+            section_name = f"Desktop Action {action}"
+            if section_name not in parser:
+                continue
+            action_detail = _build_app(
+                parser[section_name],
+                path,
+                main_entry=False,
+                fallback_icon=detail.icon,
+                name_prefix=detail.app_name,
             )
-        )
+            if action_detail is not None:
+                details.append(action_detail)
 
     logger.debug("Discovered %d desktop entries", len(details))
     return details
