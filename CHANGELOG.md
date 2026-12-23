@@ -2,6 +2,25 @@
 
 <!-- version list -->
 
+## v0.2.1-alpha.4 (2026-12-24)
+
+### Bug Fixes
+
+- Linux app-provider not scaning sub directories for apps (.desktop files)
+  ([`893e2ae`](https://github.com/CleverChef/Prospero/commit/893e2ae28e36b4275971c7b00970a2a8c1426b1b))
+
+- Tab to select other widgets not working because 'auto install' button takes focus
+  ([`191758d`](https://github.com/CleverChef/Prospero/commit/191758d68fcaafbf61afdc2cb0f87883b7975dde))
+
+### Features
+
+- Show each action from .desktop as restuls
+  ([`da92095`](https://github.com/CleverChef/Prospero/commit/da92095f064d4fb2eae1094b35bb7ca31e9d3c7b))
+
+- User customizable recent file info fetching for app-provider
+  ([`6e816e6`](https://github.com/CleverChef/Prospero/commit/6e816e6dc67758e3c364e7e8c25a5630b7fbbb29))
+
+
 ## v0.2.1-alpha.3 (2026-12-08)
 
 ### Bug Fixes
