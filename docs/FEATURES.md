@@ -40,9 +40,14 @@ Every feature is a collapsible entry:
 - [Known Issues](#known-issues)
 - [Future Ideas](#future-ideas)
 
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱</p>
+<p align="center">57/97 done · 3 in progress · 37 planned</p>
+
 ---
 
 ## Using Prospero
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱</p>
+<p align="center">8/9 done · 0 in progress · 1 planned</p>
 
 <a id="global-hotkey"></a>
 <details>
@@ -52,13 +57,13 @@ With Prospero running in the background, press `Alt + Space`. The window appears
 
 On Linux the hotkey works on X11 out of the box. On Wayland, whether a global shortcut can be captured (and whether the key can be swallowed) depends on the compositor; if it does not work, bind a compositor shortcut that runs `prospero`.
 
+**Related:** [Tray icon](#tray-icon), [The main window](#the-main-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The hotkey is handled by `src/hotkey_listener.py` using `pynput`. On Windows it installs a low-level event filter that watches for the left Alt key held while Space is pressed, emits a Qt signal, and suppresses the key so Windows does not also act on it. On other platforms pynput does not support suppressing events (on X11) so the plain listener is used and the key also reaches the focused window. `src/main.py` connects that signal to show or hide the main window.
 </details>
-
-**Related:** [Tray icon](#tray-icon), [The main window](#the-main-window)
 
 <details>
 <summary>Sources: <i>global-hotkey</i></summary>
@@ -81,13 +86,13 @@ The hotkey is handled by `src/hotkey_listener.py` using `pynput`. On Windows it 
 
 The window holds the query box at the top and the list of results below it. It always stays above other windows so it never gets buried. Drag it by the background to move it, and if "remember position" is on, it reopens where you left it.
 
+**Related:** [Global hotkey](#global-hotkey), [Open and close animation](#open-and-close-animation), [Window position and size](#window-position-and-size), [Window commands](#window-commands), [Font customization](#font-customization), [Window shadow](#window-shadow), [Remember window position](#remember-window-position), [Result count token](#result-count-token)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Implemented in `src/ui/main_window.py`. Uses `FramelessWindowHint`, `WindowStaysOnTopHint`, and a translucent background, plus a corner mask overlay (`src/ui/_corner_mas_overlay.py`) for the rounded shape. Size and position are driven by `src/configs/categories/window_geometry_category.py`. Scrolling long names/descriptions (a `ScrollingLabel` widget on a development branch) is a possible future polish.
 </details>
-
-**Related:** [Global hotkey](#global-hotkey), [Open and close animation](#open-and-close-animation), [Window position and size](#window-position-and-size), [Window commands](#window-commands), [Font customization](#font-customization), [Window shadow](#window-shadow), [Remember window position](#remember-window-position), [Result count token](#result-count-token)
 
 <details>
 <summary>Sources: <i>the-main-window</i></summary>
@@ -110,13 +115,13 @@ Implemented in `src/ui/main_window.py`. Uses `FramelessWindowHint`, `WindowStays
 
 You do not need to type things exactly. Typing `vsc` can find "Visual Studio Code". The best match is selected automatically, and matched letters are highlighted in each result.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Result navigation](#result-navigation), [Everything search](#everything-search)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/fuzzy_finder.py` implements a subsequence matcher with scoring bonuses for word boundaries, camelCase, and consecutive matches, similar to the fuzzy scoring in `fzf` and VS Code. `IncrementalMatcher` keeps a shrinking candidate list, so typing one more letter only re-checks the previous survivors instead of everything.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Result navigation](#result-navigation), [Everything search](#everything-search)
 
 <details>
 <summary>Sources: <i>fuzzy-search</i></summary>
@@ -142,13 +147,13 @@ You do not need to type things exactly. Typing `vsc` can find "Visual Studio Cod
 - `Enter` — run the selected result
 - `Esc` — close the window
 
+**Related:** [Fuzzy search](#fuzzy-search), [Running a result](#running-a-result), [Scroll to the focused result](#scroll-to-the-focused-result), [Focused-result bar](#focused-result-bar), [Suggestions and autofill](#suggestions-and-autofill), [VIM mode](#vim-mode)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Focus is tracked in `MainWindow` (`_shadow_focused_idx`) and drawn by `src/ui/_focused_result_bar.py`. The results scroll area auto-scrolls to keep the focused item visible.
 </details>
-
-**Related:** [Fuzzy search](#fuzzy-search), [Running a result](#running-a-result), [Scroll to the focused result](#scroll-to-the-focused-result), [Focused-result bar](#focused-result-bar), [Suggestions and autofill](#suggestions-and-autofill), [VIM mode](#vim-mode)
 
 <details>
 <summary>Sources: <i>result-navigation</i></summary>
@@ -171,13 +176,13 @@ Focus is tracked in `MainWindow` (`_shadow_focused_idx`) and drawn by `src/ui/_f
 
 Press `Enter` on a result to run its main action. For example, a calculator result copies the answer, and an application result launches the app. Some results also support an "expand" action for seeing more options in the future.
 
+**Related:** [Result navigation](#result-navigation), [Pluggable providers](#pluggable-providers), [Terminal mode](#terminal-mode), [VIM mode](#vim-mode)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Results extend `BaseResult` in `src/providers/base_result.py`. The actions are `ExecutionAction.Trigger` (the main action) and `ExecutionAction.Expand` (extra options). A result can also ask the window to close after it runs, or show a suggestion in the query box.
 </details>
-
-**Related:** [Result navigation](#result-navigation), [Pluggable providers](#pluggable-providers), [Terminal mode](#terminal-mode), [VIM mode](#vim-mode)
 
 <details>
 <summary>Sources: <i>running-a-result</i></summary>
@@ -206,13 +211,13 @@ prospero --cli
 
 Type a query, press Enter to run the first result, and press `Ctrl + C` to quit. Matched text is shown in green.
 
+**Related:** [Running a result](#running-a-result), [Custom shell tokens](#custom-shell-tokens), [Terminal / Shell Provider](#terminal-shell-provider), [Multi-command](#multi-command)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `main.cli()` in `src/main.py` renders results to stdout using ANSI codes and reads input with `msvcrt` on Windows and `termios`/`tty` elsewhere. It reuses the same providers as the window, so both modes stay in sync.
 </details>
-
-**Related:** [Running a result](#running-a-result), [Custom shell tokens](#custom-shell-tokens), [Terminal / Shell Provider](#terminal-shell-provider), [Multi-command](#multi-command)
 
 <details>
 <summary>Sources: <i>terminal-mode</i></summary>
@@ -235,13 +240,13 @@ Type a query, press Enter to run the first result, and press `Ctrl + C` to quit.
 
 Look for the Prospero icon in the notification area (Windows) or the status area (Linux). It keeps the app in the background and gives a place to interact with it without the main window being open.
 
+**Related:** [Global hotkey](#global-hotkey), [Auto start on login](#auto-start-on-login)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Created in `src/main.py` alongside the `QApplication`, using the icon files in `assets/icon/`. On Linux this needs a desktop with a status-notifier host; on GNOME you may need the AppIndicator extension.
 </details>
-
-**Related:** [Global hotkey](#global-hotkey), [Auto start on login](#auto-start-on-login)
 
 <details>
 <summary>Sources: <i>tray-icon</i></summary>
@@ -266,13 +271,13 @@ Type `Add Prospero to Scheduled Tasks` and press Enter. To undo it, use `Remove 
 On Windows this is handled by registering a logon task.
 On Linux it is handled by writing an XDG autostart entry to `~/.config/autostart/Prospero.desktop`.
 
+**Related:** [Tray icon](#tray-icon), [Scheduled startup tasks](#scheduled-startup-tasks)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 On Windows this is handled by `src/platform_specific/windows/startup.py`, which registers a logon task. On Linux it is handled by `src/platform_specific/linux/startup.py`, which writes an XDG autostart entry to `~/.config/autostart/Prospero.desktop`. `src/platform_specific/startup.py` picks the right module for the platform, and the commands live in the command provider. Both startup entries pass `--hidden`, so Prospero starts in the tray and shows its window only when the hotkey or tray icon is used.
 </details>
-
-**Related:** [Tray icon](#tray-icon), [Scheduled startup tasks](#scheduled-startup-tasks)
 
 <details>
 <summary>Sources: <i>auto-start-on-login</i></summary>
@@ -295,13 +300,13 @@ On Windows this is handled by `src/platform_specific/windows/startup.py`, which 
 
 Planned. For example, schedule a selected result to run after 5 minutes.
 
+**Related:** [Scheduled startup tasks](#scheduled-startup-tasks), [Custom commands](#custom-commands)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Global feature idea (not command-provider specific): would need delay parsing/scheduling and a way to run a chosen result later.
 </details>
-
-**Related:** [Scheduled startup tasks](#scheduled-startup-tasks), [Custom commands](#custom-commands)
 
 <details>
 <summary>Sources: <i>timed-commands</i></summary>
@@ -320,6 +325,8 @@ Global feature idea (not command-provider specific): would need delay parsing/sc
 ---
 
 ## Providers
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱</p>
+<p align="center">5/6 done · 0 in progress · 1 planned</p>
 
 Providers are the pieces that answer your query. Each one looks for a different kind of result, and they all search at the same time.
 
@@ -329,13 +336,13 @@ Providers are the pieces that answer your query. Each one looks for a different 
 
 This is automatic. When you type, every enabled provider is asked, and all of their results are merged and sorted by score.
 
+**Related:** [Threaded search](#threaded-search), [Custom result widgets](#custom-result-widgets), [Enable or disable a provider](#enable-or-disable-a-provider), [Fuzzy search](#fuzzy-search), [Running a result](#running-a-result), [One dataclass for results and choices](#one-dataclass-for-results-and-choices), [Passing data between providers](#passing-data-between-providers), [Maximum results](#maximum-results), [Volume Provider](#volume-provider), [Color Provider](#color-provider), [Share Provider](#share-provider), [Lyrics Provider](#lyrics-provider), [Optional dependency manager](#optional-dependency-manager)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/providers/_base_provider.py` defines `BaseProvider` with a `search()` method. The registry in `src/providers/__init__.py` keeps a list of provider classes and live instances. See `FEATURES.md` sections below for the built-in providers.
 </details>
-
-**Related:** [Threaded search](#threaded-search), [Custom result widgets](#custom-result-widgets), [Enable or disable a provider](#enable-or-disable-a-provider), [Fuzzy search](#fuzzy-search), [Running a result](#running-a-result), [One dataclass for results and choices](#one-dataclass-for-results-and-choices), [Passing data between providers](#passing-data-between-providers), [Maximum results](#maximum-results), [Volume Provider](#volume-provider), [Color Provider](#color-provider), [Share Provider](#share-provider), [Lyrics Provider](#lyrics-provider), [Optional dependency manager](#optional-dependency-manager)
 
 <details>
 <summary>Sources: <i>pluggable-providers</i></summary>
@@ -358,13 +365,13 @@ This is automatic. When you type, every enabled provider is asked, and all of th
 
 In normal use there is no frontend control for this yet. When Prospero is started with `--debug`, the debug provider exposes `Enable Provider:` and `Disable Provider:` commands so you can toggle providers from the results list.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Settings window](#settings-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The backend lives in `src/providers/__init__.py`: `enable_provider()` and `disable_provider()` move provider classes between `PROVIDERS_I` and `DISABLED_PROVIDERS` and call `enable_hook()` / `disable_hook()`. The user-facing commands are currently registered by the debug provider (`src/providers/debug_provider.py`), so they are only available in `--debug` mode.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Settings window](#settings-window)
 
 <details>
 <summary>Sources: <i>enable-or-disable-a-provider</i></summary>
@@ -387,13 +394,13 @@ The backend lives in `src/providers/__init__.py`: `enable_provider()` and `disab
 
 No user-facing action; it is an internal cleanup that makes results and matching behave consistently.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Custom result widgets](#custom-result-widgets)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `BaseResult` doubles as a fuzzy choice: providers fill `search_targets` with every string worth searching (name, description, path), and the matcher writes `score` plus `matched` — one `(target_index, score, positions)` entry per successful target, best first. `text` remains the displayed label.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Custom result widgets](#custom-result-widgets)
 
 <details>
 <summary>Sources: <i>one-dataclass-for-results-and-choices</i></summary>
@@ -416,13 +423,13 @@ No user-facing action; it is an internal cleanup that makes results and matching
 
 Just type. Slow providers (like loading the app list) show a loading indicator while they work, and the window stays responsive.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Loading animation](#loading-animation), [Maximum results](#maximum-results), [Lower memory use](#lower-memory-use)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 A shared `THREAD_POOL` in `src/global_threading.py` runs the work. `BaseProvider.search_async()` submits `search()` to the pool and reports back through a callback.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Loading animation](#loading-animation), [Maximum results](#maximum-results), [Lower memory use](#lower-memory-use)
 
 <details>
 <summary>Sources: <i>threaded-search</i></summary>
@@ -445,13 +452,13 @@ A shared `THREAD_POOL` in `src/global_threading.py` runs the work. `BaseProvider
 
 This is automatic per provider. For example, the updater shows a custom widget with a progress display.
 
+**Related:** [Pluggable providers](#pluggable-providers), [One dataclass for results and choices](#one-dataclass-for-results-and-choices)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `BaseResult` has a `result_widget_factory`. When present, the window builds that widget instead of the default `ResultBox`. Widgets should be updatable so the same one can be reused when results change.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [One dataclass for results and choices](#one-dataclass-for-results-and-choices)
 
 <details>
 <summary>Sources: <i>custom-result-widgets</i></summary>
@@ -474,13 +481,13 @@ This is automatic per provider. For example, the updater shows a custom widget w
 
 Planned. The idea is to type one query, then use a result from one provider as the input for another (for example, calculate with a file's details).
 
+**Related:** [Pluggable providers](#pluggable-providers), [Query presets](#query-presets)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Designed in the project notes as a `Payload` type holding a file path, text, number with unit, color, app reference, window handle, process, URI, or a list of these. No implementation exists yet.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Query presets](#query-presets)
 
 <details>
 <summary>Sources: <i>passing-data-between-providers</i></summary>
@@ -499,6 +506,8 @@ Designed in the project notes as a `Payload` type holding a file path, text, num
 ---
 
 ## Calculator
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱</p>
+<p align="center">8/15 done · 0 in progress · 7 planned</p>
 
 The calculator provider evaluates math, including units, and returns an answer you can copy.
 
@@ -518,13 +527,13 @@ The calculator provider evaluates math, including units, and returns an answer y
 
 Supported operators: `+`, `-`, `*` or `x` (multiply), `/`, `**` or `^` (power), `%` (modulo).
 
+**Related:** [Readable numbers](#readable-numbers), [Multiple calculations](#multiple-calculations), [Unit conversion](#unit-conversion), [Graph calculator](#graph-calculator), [Comparing values](#comparing-values), [Roman numerals](#roman-numerals)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Evaluation lives under `src/providers/calculator_provider/`. Numbers are represented by a `Value` object that carries a unit and supports arithmetic with other values and plain numbers.
 </details>
-
-**Related:** [Readable numbers](#readable-numbers), [Multiple calculations](#multiple-calculations), [Unit conversion](#unit-conversion), [Graph calculator](#graph-calculator), [Comparing values](#comparing-values), [Roman numerals](#roman-numerals)
 
 <details>
 <summary>Sources: <i>basic-arithmetic</i></summary>
@@ -551,13 +560,13 @@ Evaluation lives under `src/providers/calculator_provider/`. Numbers are represe
 
 The result is the same as typing `1000000 + 5`.
 
+**Related:** [Basic arithmetic](#basic-arithmetic), [Scientific notation](#scientific-notation), [Friendlier output](#friendlier-output)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The number patterns in the calculator strip `_` characters before evaluation.
 </details>
-
-**Related:** [Basic arithmetic](#basic-arithmetic), [Scientific notation](#scientific-notation), [Friendlier output](#friendlier-output)
 
 <details>
 <summary>Sources: <i>readable-numbers</i></summary>
@@ -582,13 +591,13 @@ The number patterns in the calculator strip `_` characters before evaluation.
 1e3 + 2e2
 ```
 
+**Related:** [Readable numbers](#readable-numbers), [Different number bases](#different-number-bases)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Handled by the calculator's number patterns. A known gap is that a unit cannot yet be attached to a scientific number — see [Known Issues](#known-issues).
 </details>
-
-**Related:** [Readable numbers](#readable-numbers), [Different number bases](#different-number-bases)
 
 <details>
 <summary>Sources: <i>scientific-notation</i></summary>
@@ -616,13 +625,13 @@ Handled by the calculator's number patterns. A known gap is that a unit cannot y
 ```
 The `0` prefix is optional.
 
+**Related:** [Scientific notation](#scientific-notation), [Custom number bases](#custom-number-bases), [Roman numerals](#roman-numerals)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Base prefixes are parsed by the calculator. Custom bases beyond these three are still planned.
 </details>
-
-**Related:** [Scientific notation](#scientific-notation), [Custom number bases](#custom-number-bases), [Roman numerals](#roman-numerals)
 
 <details>
 <summary>Sources: <i>different-number-bases</i></summary>
@@ -649,13 +658,13 @@ Base prefixes are parsed by the calculator. Custom bases beyond these three are 
 
 Each expression is evaluated, and you get all of the answers.
 
+**Related:** [Basic arithmetic](#basic-arithmetic), [Copy the answer](#copy-the-answer)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The `;` split and per-part evaluation are handled in `src/providers/calculator_provider/`. This also understands simple variable assignment.
 </details>
-
-**Related:** [Basic arithmetic](#basic-arithmetic), [Copy the answer](#copy-the-answer)
 
 <details>
 <summary>Sources: <i>multiple-calculations</i></summary>
@@ -684,13 +693,13 @@ The `;` split and per-part evaluation are handled in `src/providers/calculator_p
 
 Supported kinds include length, mass, volume, data, and time. Temperature units are recognized as well.
 
+**Related:** [Basic arithmetic](#basic-arithmetic), [Custom functions, constants, and units](#custom-functions-constants-and-units)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Unit definitions and factors live in `src/providers/calculator_provider/nl_calc/unit_relations.py`. Conversion checks that the two units share a dimension before converting.
 </details>
-
-**Related:** [Basic arithmetic](#basic-arithmetic), [Custom functions, constants, and units](#custom-functions-constants-and-units)
 
 <details>
 <summary>Sources: <i>unit-conversion</i></summary>
@@ -713,13 +722,13 @@ Unit definitions and factors live in `src/providers/calculator_provider/nl_calc/
 
 Type an expression and press `Enter`. The answer is copied and can be pasted anywhere with `Ctrl + V`.
 
+**Related:** [Multiple calculations](#multiple-calculations), [Last-answer token](#last-answer-token)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `CalcResult.execute()` copies its text. It uses `pyperclip` if available and falls back to the Qt clipboard.
 </details>
-
-**Related:** [Multiple calculations](#multiple-calculations), [Last-answer token](#last-answer-token)
 
 <details>
 <summary>Sources: <i>copy-the-answer</i></summary>
@@ -742,13 +751,13 @@ Type an expression and press `Enter`. The answer is copied and can be pasted any
 
 Planned syntax such as `36:[0-9a-z]`. Not available yet.
 
+**Related:** [Different number bases](#different-number-bases), [Custom functions, constants, and units](#custom-functions-constants-and-units)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would extend the base parsing in the calculator. Case sensitivity is an open question for bases above 36.
 </details>
-
-**Related:** [Different number bases](#different-number-bases), [Custom functions, constants, and units](#custom-functions-constants-and-units)
 
 <details>
 <summary>Sources: <i>custom-number-bases</i></summary>
@@ -771,13 +780,13 @@ Would extend the base parsing in the calculator. Case sensitivity is an open que
 
 Not ready for everyday use yet. The plan is to show one or more graphs in a pane. The current approach using `pyqtgraph` is being evaluated because it is not yet fast and intuitive.
 
+**Related:** [Basic arithmetic](#basic-arithmetic), [Value charts](#value-charts)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `pyqtgraph` is already a dependency. The graphing widget is an experiment on a development branch; the project notes include a PyQtGraph setup reference.
 </details>
-
-**Related:** [Basic arithmetic](#basic-arithmetic), [Value charts](#value-charts)
 
 <details>
 <summary>Sources: <i>graph-calculator</i></summary>
@@ -799,13 +808,13 @@ Not ready for everyday use yet. The plan is to show one or more graphs in a pane
 
 Planned. For example, `1 km > 1 cm` would answer "Yes" and explain the difference.
 
+**Related:** [Basic arithmetic](#basic-arithmetic), [Friendlier output](#friendlier-output), [Value charts](#value-charts)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would extend the operator handling in the calculator's value system.
 </details>
-
-**Related:** [Basic arithmetic](#basic-arithmetic), [Friendlier output](#friendlier-output), [Value charts](#value-charts)
 
 <details>
 <summary>Sources: <i>comparing-values</i></summary>
@@ -828,13 +837,13 @@ Would extend the operator handling in the calculator's value system.
 
 Planned. For example, `24 + 3 hours to days` could show `1 day 3 hours` instead of a single decimal number.
 
+**Related:** [Comparing values](#comparing-values), [Readable numbers](#readable-numbers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Depends on the richer `Value` design that keeps calculation details, so the output formatter knows what units are involved.
 </details>
-
-**Related:** [Comparing values](#comparing-values), [Readable numbers](#readable-numbers)
 
 <details>
 <summary>Sources: <i>friendlier-output</i></summary>
@@ -857,13 +866,13 @@ Depends on the richer `Value` design that keeps calculation details, so the outp
 
 Planned. One idea is a custom function that runs a Python snippet in a subprocess.
 
+**Related:** [Unit conversion](#unit-conversion), [Custom number bases](#custom-number-bases)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Needs a definition format and a loader. Related to the configurable-token work.
 </details>
-
-**Related:** [Unit conversion](#unit-conversion), [Custom number bases](#custom-number-bases)
 
 <details>
 <summary>Sources: <i>custom-functions-constants-and-units</i></summary>
@@ -885,13 +894,13 @@ Needs a definition format and a loader. Related to the configurable-token work.
 
 Use `{provider.calc.result}` for the current calculation result and `{provider.calc.last_result}` for the previous one in the query-box placeholder. When there is no current calculation, the current-result token is empty.
 
+**Related:** [Copy the answer](#copy-the-answer), [Provider-defined placeholder tokens](#provider-defined-placeholder-tokens)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `CalcProvider` registers both tokens via `register_query_placeholder_token()` in `src/providers/calculator_provider/calculator_provider.py` and updates them during `search()`. Tokens are unregistered in `disable_hook()`.
 </details>
-
-**Related:** [Copy the answer](#copy-the-answer), [Provider-defined placeholder tokens](#provider-defined-placeholder-tokens)
 
 <details>
 <summary>Sources: <i>last-answer-token</i></summary>
@@ -914,13 +923,13 @@ Use `{provider.calc.result}` for the current calculation result and `{provider.c
 
 Planned, not available yet.
 
+**Related:** [Different number bases](#different-number-bases), [Basic arithmetic](#basic-arithmetic)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would be added as a number annotation in the calculator.
 </details>
-
-**Related:** [Different number bases](#different-number-bases), [Basic arithmetic](#basic-arithmetic)
 
 <details>
 <summary>Sources: <i>roman-numerals</i></summary>
@@ -943,13 +952,13 @@ Would be added as a number annotation in the calculator.
 
 Planned. Would only appear when the expression evaluates to those functions.
 
+**Related:** [Graph calculator](#graph-calculator), [Comparing values](#comparing-values)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Depends on the graphing work and the richer value output.
 </details>
-
-**Related:** [Graph calculator](#graph-calculator), [Comparing values](#comparing-values)
 
 <details>
 <summary>Sources: <i>value-charts</i></summary>
@@ -968,6 +977,8 @@ Depends on the graphing work and the richer value output.
 ---
 
 ## Applications
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱</p>
+<p align="center">5/6 done · 0 in progress · 1 planned</p>
 
 The application provider finds and launches programs on your computer.
 
@@ -977,13 +988,13 @@ The application provider finds and launches programs on your computer.
 
 Start typing an app's name, pick it from the results, and press `Enter`. On Windows both classic desktop shortcuts (`.lnk` files) and packaged apps are supported. On Linux the entries are read from the XDG data directories (`~/.local/share/applications`, `/usr/share/applications`, …).
 
+**Related:** [App icons](#app-icons), [Recent files](#recent-files), [Search shortcuts by path](#search-shortcuts-by-path), [Deduplicate apps](#deduplicate-apps), [Open a file with an app](#open-a-file-with-an-app), [Icon caching](#icon-caching), [Tags and aliases](#tags-and-aliases), [File System Provider](#file-system-provider)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/providers/application_provider/` builds a list of `AppResult`s. On Windows desktop apps are launched with `start "" "<path>"` and UWP apps with `start shell:appsFolder\<app_id>`. On Linux `_linux.py` parses `[Desktop Entry]` sections, strips the `Exec` field codes and launches the resulting argv directly with the current `AppDetail.exec_command`. `_get_app_details._build_full_app_list()` dispatches to the right implementation.
 </details>
-
-**Related:** [App icons](#app-icons), [Recent files](#recent-files), [Search shortcuts by path](#search-shortcuts-by-path), [Deduplicate apps](#deduplicate-apps), [Open a file with an app](#open-a-file-with-an-app), [Icon caching](#icon-caching), [Tags and aliases](#tags-and-aliases), [File System Provider](#file-system-provider)
 
 <details>
 <summary>Sources: <i>launch-applications</i></summary>
@@ -1006,13 +1017,13 @@ Start typing an app's name, pick it from the results, and press `Enter`. On Wind
 
 Just look at the result. While the icon is loading, a spinner is shown, and a default icon appears if one cannot be found.
 
+**Related:** [Launch applications](#launch-applications), [Icon loading](#icon-loading)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 On Windows icons are extracted with the Windows shell API in `src/platform_specific/windows/icons.py`. On Linux `_linux.py` resolves the freedesktop `Icon=` name to a real file (theme directories, then `/usr/share/pixmaps`) and it is loaded by `src/platform_specific/linux/icons.py`. `src/platform_specific/icons.py` is the platform facade; both feed `src/shared_ui_elements/icon.py`.
 </details>
-
-**Related:** [Launch applications](#launch-applications), [Icon loading](#icon-loading)
 
 <details>
 <summary>Sources: <i>app-icons</i></summary>
@@ -1070,13 +1081,13 @@ Results appear as recent-file entries in app results (for example `App Name -> f
 
 Security: `shell`, `pys`, and `pyp` execute content from the config file. Only keep trusted commands/scripts in `recent_fetch_methods.json`.
 
+**Related:** [Launch applications](#launch-applications), [Open a file with an app](#open-a-file-with-an-app)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/providers/application_provider/_recent_fetch.py` loads/validates config via Pydantic models, executes methods (`_fetch_data_from_shell`, `_evaluate_python`, `_run_python_script`), and caches per method. Default platform scripts come from `scripts/recent_fetch/<platform>.py` and are installed to the data dir. `AppProvider`/`RecentInfoFetcher` merge recent items into app results; icons are resolved from the file MIME type when possible.
 </details>
-
-**Related:** [Launch applications](#launch-applications), [Open a file with an app](#open-a-file-with-an-app)
 
 <details>
 <summary>Sources: <i>recent-files</i></summary>
@@ -1099,13 +1110,13 @@ Security: `shell`, `pys`, and `pyp` execute content from the config file. Only k
 
 Typing part of an app's path can match it. This works automatically because app paths are included in the searchable fields.
 
+**Related:** [Launch applications](#launch-applications), [Deduplicate apps](#deduplicate-apps)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `AppProvider._update_app_details()` adds the app id/path (`d.app_id` for UWP, `d.path` otherwise) to `search_targets`, so fuzzy matching considers it alongside name/description.
 </details>
-
-**Related:** [Launch applications](#launch-applications), [Deduplicate apps](#deduplicate-apps)
 
 <details>
 <summary>Sources: <i>search-shortcuts-by-path</i></summary>
@@ -1128,13 +1139,13 @@ Typing part of an app's path can match it. This works automatically because app 
 
 Automatic. Duplicate application entries are filtered during app discovery.
 
+**Related:** [Search shortcuts by path](#search-shortcuts-by-path), [Launch applications](#launch-applications)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 On Windows, `src/providers/application_provider/windows/apps.py` parses `.lnk` files and skips entries whose dedupe key (target/arguments/start-in/description identity) was already seen. On Linux, `src/providers/application_provider/linux/apps.py` dedupes by desktop ID across XDG data dirs (user entries take precedence).
 </details>
-
-**Related:** [Search shortcuts by path](#search-shortcuts-by-path), [Launch applications](#launch-applications)
 
 <details>
 <summary>Sources: <i>deduplicate-apps</i></summary>
@@ -1157,13 +1168,13 @@ On Windows, `src/providers/application_provider/windows/apps.py` parses `.lnk` f
 
 Planned. The idea is to pick a file and then pick the app to open it with.
 
+**Related:** [Recent files](#recent-files), [Launch applications](#launch-applications)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Depends on the inter-provider payload design and the file-system provider.
 </details>
-
-**Related:** [Recent files](#recent-files), [Launch applications](#launch-applications)
 
 <details>
 <summary>Sources: <i>open-a-file-with-an-app</i></summary>
@@ -1182,6 +1193,8 @@ Depends on the inter-provider payload design and the file-system provider.
 ---
 
 ## Commands & Power
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱</p>
+<p align="center">9/13 done · 0 in progress · 4 planned</p>
 
 The command provider runs built-in launcher and system commands. Type the command name and press Enter.
 
@@ -1191,13 +1204,13 @@ The command provider runs built-in launcher and system commands. Type the comman
 
 Trigger the `Quit` result (or `q`).
 
+**Related:** [Restart](#restart), [Shut down](#shut-down)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Registered in `src/providers/command_provider/command_provider.py`. Calls `sys.exit()`.
 </details>
-
-**Related:** [Restart](#restart), [Shut down](#shut-down)
 
 <details>
 <summary>Sources: <i>quit</i></summary>
@@ -1220,13 +1233,13 @@ Registered in `src/providers/command_provider/command_provider.py`. Calls `sys.e
 
 Trigger the `Power: Shutdown` result. On Windows this respects fast startup / hybrid shutdown; on Linux it uses `systemd`/`logind`.
 
+**Related:** [Restart](#restart), [Quit](#quit), [Goodbye message on shutdown](#goodbye-message-on-shutdown), [Logout](#logout)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Uses `shutdown_respect_hybrid` in `src/providers/command_provider/_shutdown.py`. On Windows it reads the `HiberbootEnabled` registry value to decide between a hybrid and a full shutdown (an earlier version was slow; that was fixed by improving how the shutdown is issued). On Linux it runs `systemctl poweroff`, falling back to `loginctl poweroff`.
 </details>
-
-**Related:** [Restart](#restart), [Quit](#quit), [Goodbye message on shutdown](#goodbye-message-on-shutdown), [Logout](#logout)
 
 <details>
 <summary>Sources: <i>shut-down</i></summary>
@@ -1249,13 +1262,13 @@ Uses `shutdown_respect_hybrid` in `src/providers/command_provider/_shutdown.py`.
 
 Trigger the `Power: Restart` result.
 
+**Related:** [Shut down](#shut-down), [Quit](#quit), [Goodbye message on shutdown](#goodbye-message-on-shutdown)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `shutdown /r /t 0` on Windows and `systemctl reboot` (or `loginctl reboot`) on Linux, via `src/providers/command_provider/_shutdown.py`.
 </details>
-
-**Related:** [Shut down](#shut-down), [Quit](#quit), [Goodbye message on shutdown](#goodbye-message-on-shutdown)
 
 <details>
 <summary>Sources: <i>restart</i></summary>
@@ -1278,13 +1291,13 @@ Runs `shutdown /r /t 0` on Windows and `systemctl reboot` (or `loginctl reboot`)
 
 Trigger the `Power: Hibernate` result.
 
+**Related:** [Sleep](#sleep), [Lock](#lock)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `shutdown /h` on Windows and `systemctl hibernate` on Linux. On Linux the machine must have a configured swap/resume device. A planned improvement is to hide this command when hibernation is disabled in Windows.
 </details>
-
-**Related:** [Sleep](#sleep), [Lock](#lock)
 
 <details>
 <summary>Sources: <i>hibernate</i></summary>
@@ -1307,13 +1320,13 @@ Runs `shutdown /h` on Windows and `systemctl hibernate` on Linux. On Linux the m
 
 Trigger the `Power: Sleep` result.
 
+**Related:** [Hibernate](#hibernate), [Lock](#lock)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `rundll32 powrprof.dll,SetSuspendState` on Windows and `systemctl suspend` on Linux, via `src/providers/command_provider/_shutdown.py`.
 </details>
-
-**Related:** [Hibernate](#hibernate), [Lock](#lock)
 
 <details>
 <summary>Sources: <i>sleep</i></summary>
@@ -1336,13 +1349,13 @@ Runs `rundll32 powrprof.dll,SetSuspendState` on Windows and `systemctl suspend` 
 
 Trigger the `Power: Lock` result.
 
+**Related:** [Sleep](#sleep), [Logout](#logout), [Hibernate](#hibernate)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `rundll32 user32.dll,LockWorkStation` on Windows. On Linux it tries `loginctl lock-session`, then `xdg-screensaver lock`.
 </details>
-
-**Related:** [Sleep](#sleep), [Logout](#logout), [Hibernate](#hibernate)
 
 <details>
 <summary>Sources: <i>lock</i></summary>
@@ -1365,13 +1378,13 @@ Runs `rundll32 user32.dll,LockWorkStation` on Windows. On Linux it tries `loginc
 
 Type `Updater` and use the updater result to check for and download an update.
 
+**Related:** [Auto updater](#auto-updater), [Version](#version)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The command uses a custom result widget. The download and install logic is in `src/updater.py`.
 </details>
-
-**Related:** [Auto updater](#auto-updater), [Version](#version)
 
 <details>
 <summary>Sources: <i>check-for-updates</i></summary>
@@ -1394,13 +1407,13 @@ The command uses a custom result widget. The download and install logic is in `s
 
 Type `Add Prospero to Scheduled Tasks` or `Remove Prospero from Scheduled Tasks` and press Enter.
 
+**Related:** [Auto start on login](#auto-start-on-login), [Custom commands](#custom-commands), [Timed commands](#timed-commands)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Uses `src/platform_specific/windows/startup.py` on Windows and `src/platform_specific/linux/startup.py` (XDG autostart) on Linux. `src/platform_specific/startup.py` selects the one for the platform. Both pass `--hidden` so startup does not spawn a window.
 </details>
-
-**Related:** [Auto start on login](#auto-start-on-login), [Custom commands](#custom-commands), [Timed commands](#timed-commands)
 
 <details>
 <summary>Sources: <i>scheduled-startup-tasks</i></summary>
@@ -1423,13 +1436,13 @@ Uses `src/platform_specific/windows/startup.py` on Windows and `src/platform_spe
 
 Type `Version`; the result describes the running version.
 
+**Related:** [Check for updates](#check-for-updates), [Changelog after update](#changelog-after-update)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Reads `VERSION` from `src/constants.py`.
 </details>
-
-**Related:** [Check for updates](#check-for-updates), [Changelog after update](#changelog-after-update)
 
 <details>
 <summary>Sources: <i>version</i></summary>
@@ -1452,13 +1465,13 @@ Reads `VERSION` from `src/constants.py`.
 
 Planned.
 
+**Related:** [Shut down](#shut-down), [Restart](#restart)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 A small UI addition around the shutdown command.
 </details>
-
-**Related:** [Shut down](#shut-down), [Restart](#restart)
 
 <details>
 <summary>Sources: <i>goodbye-message-on-shutdown</i></summary>
@@ -1481,13 +1494,13 @@ A small UI addition around the shutdown command.
 
 Planned; not implemented.
 
+**Related:** [Lock](#lock), [Shut down](#shut-down)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would be another power option in the command provider.
 </details>
-
-**Related:** [Lock](#lock), [Shut down](#shut-down)
 
 <details>
 <summary>Sources: <i>logout</i></summary>
@@ -1510,13 +1523,13 @@ Would be another power option in the command provider.
 
 Planned. You would define commands in the config and they would show up as results.
 
+**Related:** [Scheduled startup tasks](#scheduled-startup-tasks), [Window commands](#window-commands), [Timed commands](#timed-commands), [Volume Provider](#volume-provider), [Multi-command](#multi-command)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would extend the command registry with user-provided entries.
 </details>
-
-**Related:** [Scheduled startup tasks](#scheduled-startup-tasks), [Window commands](#window-commands), [Timed commands](#timed-commands), [Volume Provider](#volume-provider), [Multi-command](#multi-command)
 
 <details>
 <summary>Sources: <i>custom-commands</i></summary>
@@ -1539,13 +1552,13 @@ Would extend the command registry with user-provided entries.
 
 Planned commands like `Raise <Window>`, `Quit <Window>`, `Minimize <Window>`, `Maximize <Window>`, and `Restart <Window>`.
 
+**Related:** [Custom commands](#custom-commands), [The main window](#the-main-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Needs a Windows window-enumeration helper and a new command source.
 </details>
-
-**Related:** [Custom commands](#custom-commands), [The main window](#the-main-window)
 
 <details>
 <summary>Sources: <i>window-commands</i></summary>
@@ -1565,6 +1578,8 @@ Needs a Windows window-enumeration helper and a new command source.
 ---
 
 ## Appearance & Themes
+<p align="center">▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">1/6 done · 1 in progress · 4 planned</p>
 
 <a id="system-dark-light-mode"></a>
 <details>
@@ -1572,13 +1587,13 @@ Needs a Windows window-enumeration helper and a new command source.
 
 Set `appearance.theme_mode` to `System`, `Dark`, or `Light` in the config. `System` follows the desktop light/dark setting (on Windows and Linux) and switches automatically.
 
+**Related:** [Custom themes](#custom-themes), [Global color calculator](#global-color-calculator)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Defined in `src/configs/categories/appearance_category.py`. Theme changes are applied by `src/theme/_theme.py`, which reads the system preference from `QApplication.styleHints().colorScheme()` and listens to `colorSchemeChanged`.
 </details>
-
-**Related:** [Custom themes](#custom-themes), [Global color calculator](#global-color-calculator)
 
 <details>
 <summary>Sources: <i>system-dark-light-mode</i></summary>
@@ -1601,13 +1616,13 @@ Defined in `src/configs/categories/appearance_category.py`. Theme changes are ap
 
 Planned. The intended design is to set `appearance.dark_theme` and `appearance.light_theme` to theme files (or pass `--theme` / `--dark-theme` / `--light-theme`). Themes would be TOML files describing colors, fonts, and corner radius for the main window, query bar, results area, and result rows.
 
+**Related:** [System / Dark / Light mode](#system-dark-light-mode), [Animated theme change](#animated-theme-change), [Global color calculator](#global-color-calculator), [Font customization](#font-customization)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/theme/_theme.py` already contains theme models and loading/fallback logic for TOML theme files, but the feature is not considered complete yet.
 </details>
-
-**Related:** [System / Dark / Light mode](#system-dark-light-mode), [Animated theme change](#animated-theme-change), [Global color calculator](#global-color-calculator), [Font customization](#font-customization)
 
 <details>
 <summary>Sources: <i>custom-themes</i></summary>
@@ -1630,13 +1645,13 @@ Planned. The intended design is to set `appearance.dark_theme` and `appearance.l
 
 In development. The color backend exists and is usable internally, but it is not yet exposed as a complete user-facing color workflow.
 
+**Related:** [System / Dark / Light mode](#system-dark-light-mode), [Custom themes](#custom-themes), [Color Provider](#color-provider)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/color_calculator/` provides a ColorAide-based `Color` type, named-color loading, and settings (`apply_settings()`). It is Qt-free except for a lazy `Color.to_qcolor()`.
 </details>
-
-**Related:** [System / Dark / Light mode](#system-dark-light-mode), [Custom themes](#custom-themes), [Color Provider](#color-provider)
 
 <details>
 <summary>Sources: <i>global-color-calculator</i></summary>
@@ -1659,13 +1674,13 @@ In development. The color backend exists and is usable internally, but it is not
 
 Planned. The idea is a circular reveal when the theme changes.
 
+**Related:** [Custom themes](#custom-themes), [Open and close animation](#open-and-close-animation)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Designed in the project notes as a `ThemeMixin` that captures the old and new themes and reveals one over the other with an expanding circle.
 </details>
-
-**Related:** [Custom themes](#custom-themes), [Open and close animation](#open-and-close-animation)
 
 <details>
 <summary>Sources: <i>animated-theme-change</i></summary>
@@ -1688,13 +1703,13 @@ Designed in the project notes as a `ThemeMixin` that captures the old and new th
 
 Planned through the settings window.
 
+**Related:** [Custom themes](#custom-themes), [The main window](#the-main-window), [Nerd font icon support](#segoe-icon-support)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The theme model already has font config per region; the missing part is exposing it in the settings UI.
 </details>
-
-**Related:** [Custom themes](#custom-themes), [The main window](#the-main-window), [Nerd font icon support](#segoe-icon-support)
 
 <details>
 <summary>Sources: <i>font-customization</i></summary>
@@ -1717,6 +1732,8 @@ The theme model already has font config per region; the missing part is exposing
 
 Planned.
 
+**Related:** [The main window](#the-main-window), [Open and close animation](#open-and-close-animation)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
@@ -1724,8 +1741,6 @@ It's hard _or not possible by me_ to draw a shadow to the window with trunslucen
 Current plan is to place another window underneath the main window solely for the shadow.
 Or try with the use of OS specific APIs.
 </details>
-
-**Related:** [The main window](#the-main-window), [Open and close animation](#open-and-close-animation)
 
 <details>
 <summary>Sources: <i>window-shadow</i></summary>
@@ -1745,6 +1760,8 @@ Or try with the use of OS specific APIs.
 ---
 
 ## Configuration & Settings
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱</p>
+<p align="center">5/8 done · 0 in progress · 3 planned</p>
 
 <a id="toml-config-file"></a>
 <details>
@@ -1752,13 +1769,13 @@ Or try with the use of OS specific APIs.
 
 Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows and `~/.config/Prospero/Prospero.toml` on Linux, and created with defaults on first run. Pass `--config <path>` to use a different file.
 
+**Related:** [Per-feature config files](#per-feature-config-files), [Config auto-reload](#config-auto-reload), [Every config as a command-line argument](#every-config-as-a-command-line-argument), [Config inheritance and dependencies](#config-inheritance-and-dependencies), [Command Line](#@command_line)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/configs/_configs.py` defines the `Configs` model using `pydantic` and `pydantic-settings`, with a TOML source and `tomli-w` for writing. A singleton `CONFIGS` is created at import.
 </details>
-
-**Related:** [Per-feature config files](#per-feature-config-files), [Config auto-reload](#config-auto-reload), [Every config as a command-line argument](#every-config-as-a-command-line-argument), [Config inheritance and dependencies](#config-inheritance-and-dependencies), [Command Line](#@command_line)
 
 <details>
 <summary>Sources: <i>toml-config-file</i></summary>
@@ -1781,13 +1798,13 @@ Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows
 
 Feature configs live in the same config directory (`~/.config/Prospero` on Linux, `%USERPROFILE%\.config\Prospero` on Windows). Prospero creates each file with defaults the first time the feature runs and never overwrites your edits. They are plain JSON today. See [Recent files](#recent-files-implemented) for `recent_fetch_methods.json`.
 
+**Related:** [TOML config file](#toml-config-file), [Config inheritance and dependencies](#config-inheritance-and-dependencies)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/configs/individual_configs.py` provides `register_config_file(name, default)`. It creates the file atomically through `platform_specific.paths.write_text_atomic` (including parent directories), rejects names that would escape the config directory, and returns the absolute `Path`. Registering the same name twice raises `ValueError`, so register once at module import and use `get_config_file(name)` for lookups elsewhere.
 </details>
-
-**Related:** [TOML config file](#toml-config-file), [Config inheritance and dependencies](#config-inheritance-and-dependencies)
 
 <details>
 <summary>Sources: <i>per-feature-config-files</i></summary>
@@ -1810,13 +1827,13 @@ Feature configs live in the same config directory (`~/.config/Prospero` on Linux
 
 Edit the config file and save it; Prospero picks up the change without restarting.
 
+**Related:** [TOML config file](#toml-config-file), [Settings window](#settings-window), [Every config as a command-line argument](#every-config-as-a-command-line-argument)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Config values are observable (`src/config_models/_config_value.py`). The settings layer subscribes to changes and broadcasts a `ChangeEvent` to the UI.
 </details>
-
-**Related:** [TOML config file](#toml-config-file), [Settings window](#settings-window), [Every config as a command-line argument](#every-config-as-a-command-line-argument)
 
 <details>
 <summary>Sources: <i>config-auto-reload</i></summary>
@@ -1839,13 +1856,13 @@ Config values are observable (`src/config_models/_config_value.py`). The setting
 
 Planned. The config field `general.results_box.maximum_results` exists (default `5`), but the limit is not wired into provider result handling yet.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Threaded search](#threaded-search)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Config field is defined in `src/configs/categories/general_category.py`; result limiting still needs to be applied where providers/results are collected.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Threaded search](#threaded-search)
 
 <details>
 <summary>Sources: <i>maximum-results</i></summary>
@@ -1868,13 +1885,13 @@ Config field is defined in `src/configs/categories/general_category.py`; result 
 
 Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of `relative` or `absolute`, a "remember" option for position, and separate values for relative (percentage) and absolute (pixel) modes.
 
+**Related:** [Remember window position](#remember-window-position), [The main window](#the-main-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Configured in `src/configs/categories/window_geometry_category.py` (converts between relative and absolute coordinates). `MainWindow` applies it via `_update_pos()` / `_update_size()` and updates/saves position on drag when "remember" is enabled.
 </details>
-
-**Related:** [Remember window position](#remember-window-position), [The main window](#the-main-window)
 
 <details>
 <summary>Sources: <i>window-position-and-size</i></summary>
@@ -1897,13 +1914,13 @@ Configured in `src/configs/categories/window_geometry_category.py` (converts bet
 
 For example, `--general.results_box.maximum_results 10`. The config parser accepts dotted setting names.
 
+**Related:** [TOML config file](#toml-config-file), [Config auto-reload](#config-auto-reload), [Command Line](#@command_line)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Enabled by `cli_parse_args` on the settings model, with unknown arguments ignored so the app's own parser still works.
 </details>
-
-**Related:** [TOML config file](#toml-config-file), [Config auto-reload](#config-auto-reload), [Command Line](#@command_line)
 
 <details>
 <summary>Sources: <i>every-config-as-a-command-line-argument</i></summary>
@@ -1926,13 +1943,13 @@ Enabled by `cli_parse_args` on the settings model, with unknown arguments ignore
 
 Not released yet. The design is a foldable category tree on the left and the active settings on the right, with live preview.
 
+**Related:** [Config auto-reload](#config-auto-reload), [Enable or disable a provider](#enable-or-disable-a-provider), [Future Ideas](#@future_ideas)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Work lives on the `settings-implementation` branch. Settings widgets come in categories and value types (checkbox, combo box, line edit, spin box, color edit, file and folder pickers), and can depend on or inherit from other settings.
 </details>
-
-**Related:** [Config auto-reload](#config-auto-reload), [Enable or disable a provider](#enable-or-disable-a-provider), [Future Ideas](#@future_ideas)
 
 <details>
 <summary>Sources: <i>settings-window</i></summary>
@@ -1954,13 +1971,13 @@ Work lives on the `settings-implementation` branch. Settings widgets come in cat
 
 Planned as part of the settings window.
 
+**Related:** [Per-feature config files](#per-feature-config-files), [TOML config file](#toml-config-file)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The config UI metadata already supports a `show` condition and `changed` hooks. Deeper inheritance and dependency rules are still open questions.
 </details>
-
-**Related:** [Per-feature config files](#per-feature-config-files), [TOML config file](#toml-config-file)
 
 <details>
 <summary>Sources: <i>config-inheritance-and-dependencies</i></summary>
@@ -1980,6 +1997,8 @@ The config UI metadata already supports a `show` condition and `changed` hooks. 
 ---
 
 ## Window & UI
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱</p>
+<p align="center">4/6 done · 1 in progress · 1 planned</p>
 
 <a id="open-and-close-animation"></a>
 <details>
@@ -1987,13 +2006,13 @@ The config UI metadata already supports a `show` condition and `changed` hooks. 
 
 Automatic when you open or close it.
 
+**Related:** [The main window](#the-main-window), [Animated theme change](#animated-theme-change), [Window shadow](#window-shadow)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Width and height animations in `MainWindow`, plus an animated results layout (`src/shared_ui_elements/custom_vbox_layout.py`). Vertical-direction animation is a possible future extension.
 </details>
-
-**Related:** [The main window](#the-main-window), [Animated theme change](#animated-theme-change), [Window shadow](#window-shadow)
 
 <details>
 <summary>Sources: <i>open-and-close-animation</i></summary>
@@ -2016,13 +2035,13 @@ Width and height animations in `MainWindow`, plus an animated results layout (`s
 
 It follows the selected row as you move up and down.
 
+**Related:** [Result navigation](#result-navigation), [Scroll to the focused result](#scroll-to-the-focused-result)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/ui/_focused_result_bar.py`, positioned by the main window. A more animated line in front of the selected result is a possible future polish.
 </details>
-
-**Related:** [Result navigation](#result-navigation), [Scroll to the focused result](#scroll-to-the-focused-result)
 
 <details>
 <summary>Sources: <i>focused-result-bar</i></summary>
@@ -2045,13 +2064,13 @@ It follows the selected row as you move up and down.
 
 Automatic when you navigate with the arrow keys.
 
+**Related:** [Result navigation](#result-navigation), [Focused-result bar](#focused-result-bar)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `_scroll_results_if_needed()` in `src/ui/main_window.py` animates the scrollbar.
 </details>
-
-**Related:** [Result navigation](#result-navigation), [Focused-result bar](#focused-result-bar)
 
 <details>
 <summary>Sources: <i>scroll-to-the-focused-result</i></summary>
@@ -2074,13 +2093,13 @@ Automatic when you navigate with the arrow keys.
 
 Enable "remember" in `window_geometry.position`.
 
+**Related:** [Window position and size](#window-position-and-size), [The main window](#the-main-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The position config is updated on drag and saved. Smooth animation when the configured position changes is a possible future extension.
 </details>
-
-**Related:** [Window position and size](#window-position-and-size), [The main window](#the-main-window)
 
 <details>
 <summary>Sources: <i>remember-window-position</i></summary>
@@ -2103,13 +2122,13 @@ The position config is updated on drag and saved. Smooth animation when the conf
 
 When a focused result provides a suggestion, the query box renders the remaining suffix as faint text. This is currently under review because the use case is still unclear and accepting the suggestion with a key (for example `Tab`) is not wired up yet.
 
+**Related:** [Customizable placeholder](#customizable-placeholder), [Result navigation](#result-navigation), [Query presets](#query-presets)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `QueryBox.set_suggestion()` / `_update_suggestion()` in `src/ui/_query_box/query_box.py` render the suffix. `MainWindow` passes `result.attributes.suggestion_request` to the query box. Results can set `suggestion_request`; missing piece is an explicit accept/autofill keybinding.
 </details>
-
-**Related:** [Customizable placeholder](#customizable-placeholder), [Result navigation](#result-navigation), [Query presets](#query-presets)
 
 <details>
 <summary>Sources: <i>suggestions-and-autofill</i></summary>
@@ -2132,13 +2151,13 @@ When a focused result provides a suggestion, the query box renders the remaining
 
 Planned. On first launch after an update, the changelog would be shown.
 
+**Related:** [Auto updater](#auto-updater), [Version](#version)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would use the release body already returned by the updater.
 </details>
-
-**Related:** [Auto updater](#auto-updater), [Version](#version)
 
 <details>
 <summary>Sources: <i>changelog-after-update</i></summary>
@@ -2158,6 +2177,8 @@ Would use the release body already returned by the updater.
 ---
 
 ## Query Box
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱</p>
+<p align="center">4/7 done · 0 in progress · 3 planned</p>
 
 <a id="customizable-placeholder"></a>
 <details>
@@ -2186,13 +2207,13 @@ Available tokens:
 
 Current limitation: the placeholder format is currently set in code (`src/ui/_query_box/query_box.py`), not by a user config setting yet. Binding the format to config is planned.
 
+**Related:** [Provider-defined placeholder tokens](#provider-defined-placeholder-tokens), [Suggestions and autofill](#suggestions-and-autofill), [Result count token](#result-count-token), [Provider count token](#provider-count-token), [Custom shell tokens](#custom-shell-tokens), [Query presets](#query-presets)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Implemented in `src/ui/_query_box/_placeholder_formatter.py`. Tokens are registered through `src/query_placeholder_tokens.py` via `register_query_placeholder_token()`. Each token can define update interval, fallback, and optional argument handling. `QueryBox` owns a `PlaceholderFormatter` and repaints when `updated` fires.
 </details>
-
-**Related:** [Provider-defined placeholder tokens](#provider-defined-placeholder-tokens), [Suggestions and autofill](#suggestions-and-autofill), [Result count token](#result-count-token), [Provider count token](#provider-count-token), [Custom shell tokens](#custom-shell-tokens), [Query presets](#query-presets)
 
 <details>
 <summary>Sources: <i>customizable-placeholder</i></summary>
@@ -2215,13 +2236,13 @@ Implemented in `src/ui/_query_box/_placeholder_formatter.py`. Tokens are registe
 
 Automatic. It appears while results are loading and disappears when they are ready.
 
+**Related:** [Threaded search](#threaded-search), [Icon loading](#icon-loading)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/ui/_query_box/query_box.py` draws a tapered arc along the bottom edge, synced to the screen refresh rate (capped at 120 fps).
 </details>
-
-**Related:** [Threaded search](#threaded-search), [Icon loading](#icon-loading)
 
 <details>
 <summary>Sources: <i>loading-animation</i></summary>
@@ -2244,13 +2265,13 @@ Automatic. It appears while results are loading and disappears when they are rea
 
 Use `{app.result_count}` in the placeholder.
 
+**Related:** [Customizable placeholder](#customizable-placeholder), [Provider count token](#provider-count-token), [The main window](#the-main-window)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Registered by the main window and updated whenever results change.
 </details>
-
-**Related:** [Customizable placeholder](#customizable-placeholder), [Provider count token](#provider-count-token), [The main window](#the-main-window)
 
 <details>
 <summary>Sources: <i>result-count-token</i></summary>
@@ -2273,13 +2294,13 @@ Registered by the main window and updated whenever results change.
 
 Planned.
 
+**Related:** [Result count token](#result-count-token), [Customizable placeholder](#customizable-placeholder)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would be a sibling of `app.result_count`.
 </details>
-
-**Related:** [Result count token](#result-count-token), [Customizable placeholder](#customizable-placeholder)
 
 <details>
 <summary>Sources: <i>provider-count-token</i></summary>
@@ -2302,13 +2323,13 @@ Would be a sibling of `app.result_count`.
 
 Planned. A token could run a command and show its output.
 
+**Related:** [Customizable placeholder](#customizable-placeholder), [Terminal mode](#terminal-mode), [Terminal / Shell Provider](#terminal-shell-provider)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would extend the token registration API.
 </details>
-
-**Related:** [Customizable placeholder](#customizable-placeholder), [Terminal mode](#terminal-mode), [Terminal / Shell Provider](#terminal-shell-provider)
 
 <details>
 <summary>Sources: <i>custom-shell-tokens</i></summary>
@@ -2331,13 +2352,13 @@ Would extend the token registration API.
 
 Planned.
 
+**Related:** [Customizable placeholder](#customizable-placeholder), [Suggestions and autofill](#suggestions-and-autofill), [Passing data between providers](#passing-data-between-providers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Not designed in detail yet.
 </details>
-
-**Related:** [Customizable placeholder](#customizable-placeholder), [Suggestions and autofill](#suggestions-and-autofill), [Passing data between providers](#passing-data-between-providers)
 
 <details>
 <summary>Sources: <i>query-presets</i></summary>
@@ -2359,13 +2380,13 @@ Not designed in detail yet.
 
 Tokens are registered by name and can be used in the placeholder format as `{token.name}`. For example, the calculator provider registers `{provider.calc.result}` and `{provider.calc.last_result}`.
 
+**Related:** [Customizable placeholder](#customizable-placeholder), [Last-answer token](#last-answer-token)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `register_query_placeholder_token()` / `unregister_query_placeholder_token()` in `src/query_placeholder_tokens.py` back the token registry. `PlaceholderFormatter` reads registered tokens and updates when hooks fire.
 </details>
-
-**Related:** [Customizable placeholder](#customizable-placeholder), [Last-answer token](#last-answer-token)
 
 <details>
 <summary>Sources: <i>provider-defined-placeholder-tokens</i></summary>
@@ -2385,6 +2406,8 @@ Tokens are registered by name and can be used in the placeholder format as `{tok
 ---
 
 ## Icons
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱</p>
+<p align="center">3/4 done · 0 in progress · 1 planned</p>
 
 <a id="icon-loading"></a>
 <details>
@@ -2398,13 +2421,13 @@ Icons are loaded automatically for results that provide an `IconLoadMethod`. How
 
 This is automatic for built-in app results and recent-file results (recent files use MIME-type icon lookup when possible).
 
+**Related:** [Icon caching](#icon-caching), [Loading spinner and default icon](#loading-spinner-and-default-icon), [App icons](#app-icons), [Loading animation](#loading-animation), [Nerd font icon support](#segoe-icon-support)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/platform_specific/icons.py` is the facade that selects the platform implementation. `IconLoadMethod` is a lightweight cached descriptor in `src/data_objects.py`. `src/shared_ui_elements/icon.py` renders icon state (loading/default/loaded) and caching.
 </details>
-
-**Related:** [Icon caching](#icon-caching), [Loading spinner and default icon](#loading-spinner-and-default-icon), [App icons](#app-icons), [Loading animation](#loading-animation), [Nerd font icon support](#segoe-icon-support)
 
 <details>
 <summary>Sources: <i>icon-loading</i></summary>
@@ -2427,13 +2450,13 @@ This is automatic for built-in app results and recent-file results (recent files
 
 Automatic.
 
+**Related:** [Icon loading](#icon-loading), [Icon caching](#icon-caching)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/shared_ui_elements/icon.py` manages the icon state (default, loading, loaded) and animates the spinner. A zoom/load-change animation is a possible future polish.
 </details>
-
-**Related:** [Icon loading](#icon-loading), [Icon caching](#icon-caching)
 
 <details>
 <summary>Sources: <i>loading-spinner-and-default-icon</i></summary>
@@ -2456,13 +2479,13 @@ Automatic.
 
 Icons load faster the second time. Each cached icon will expire in 10 minutes. Refetches if expired.
 
+**Related:** [Icon loading](#icon-loading), [Launch applications](#launch-applications), [Loading spinner and default icon](#loading-spinner-and-default-icon), [Lower memory use](#lower-memory-use)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The icon widget keeps a cache with a timeout.
 </details>
-
-**Related:** [Icon loading](#icon-loading), [Launch applications](#launch-applications), [Loading spinner and default icon](#loading-spinner-and-default-icon), [Lower memory use](#lower-memory-use)
 
 <details>
 <summary>Sources: <i>icon-caching</i></summary>
@@ -2485,13 +2508,13 @@ The icon widget keeps a cache with a timeout.
 
 Planned. This would allow using Nerd Font glyphs as icons in addition to platform/file icons.
 
+**Related:** [Icon loading](#icon-loading), [Font customization](#font-customization)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would add a Nerd Font load method to `IconLoadMethod`/`LoadMethod` and render glyphs in the icon system.
 </details>
-
-**Related:** [Icon loading](#icon-loading), [Font customization](#font-customization)
 
 <details>
 <summary>Sources: <i>segoe-icon-support</i></summary>
@@ -2511,12 +2534,16 @@ Would add a Nerd Font load method to `IconLoadMethod`/`LoadMethod` and render gl
 ---
 
 ## Online, Updates & Offline
+<p align="center">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</p>
+<p align="center">4/4 done · 0 in progress · 0 planned</p>
 
 <a id="auto-updater"></a>
 <details>
 <summary>✅ <b>Auto updater</b>: Check for new versions on GitHub and install them.</summary>
 
 Use the `Updater` command. The latest release is fetched, verified, downloaded, and extracted into a new version directory. Download and extraction both show progress in the result widget, and either phase can be cancelled with Enter. Auto Install is on by default; turn it off in the result widget to install manually with Enter. After installation, press Enter to restart into the new version.
+
+**Related:** [Check for updates](#check-for-updates), [Custom update server](#custom-update-server), [Changelog after update](#changelog-after-update), [Network client](#network-client)
 
 <details>
 <summary><b>Developer notes</b></summary>
@@ -2525,8 +2552,6 @@ Use the `Updater` command. The latest release is fetched, verified, downloaded, 
 
 The Linux tarball uses a single `Prospero-<version>/` top-level directory containing `Prospero/`, `install.sh`, `uninstall.sh`, `prospero.desktop` and `VERSION`. The updater unwraps that directory before selecting the app tree, so the same asset works for both installation and updates. Installation copies `uninstall.sh` to the stable install root and records every path it used in `install-paths.env`, so custom `PROSPERO_INSTALL_ROOT`, `XDG_BIN_HOME` and `XDG_DATA_HOME` values are handled correctly. The uninstaller removes only the install root, launcher symlink, desktop entry and icon; settings and application data are preserved unless `--purge-data` is passed. The generated `.desktop` file also exposes an **Uninstall Prospero** desktop action for desktop environments that support context-menu actions.
 </details>
-
-**Related:** [Check for updates](#check-for-updates), [Custom update server](#custom-update-server), [Changelog after update](#changelog-after-update), [Network client](#network-client)
 
 <details>
 <summary>Sources: <i>auto-updater</i></summary>
@@ -2549,13 +2574,13 @@ The Linux tarball uses a single `Prospero-<version>/` top-level directory contai
 
 Pass `--update-domain <url>` on the command line.
 
+**Related:** [Auto updater](#auto-updater), [Offline mode](#offline-mode)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 The network client supports per-service base URL overrides (`set_base_url`). The updater applies the override for the `github` service.
 </details>
-
-**Related:** [Auto updater](#auto-updater), [Offline mode](#offline-mode)
 
 <details>
 <summary>Sources: <i>custom-update-server</i></summary>
@@ -2578,13 +2603,13 @@ The network client supports per-service base URL overrides (`set_base_url`). The
 
 Pass `--offline`. Fetches and downloads are refused while this is set.
 
+**Related:** [Network client](#network-client), [Custom update server](#custom-update-server), [Optional dependency manager](#optional-dependency-manager)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/network/_client.py` checks an `offline` flag and returns an offline error instead of making requests. Some paths may still need hardening to guarantee nothing online is attempted while offline.
 </details>
-
-**Related:** [Network client](#network-client), [Custom update server](#custom-update-server), [Optional dependency manager](#optional-dependency-manager)
 
 <details>
 <summary>Sources: <i>offline-mode</i></summary>
@@ -2607,13 +2632,13 @@ Pass `--offline`. Fetches and downloads are refused while this is set.
 
 No direct action; it powers updates and other network features.
 
+**Related:** [Offline mode](#offline-mode), [Auto updater](#auto-updater), [Lyrics Provider](#lyrics-provider)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/network/_client.py` wraps `QNetworkAccessManager` with a User-Agent header, timeouts, safe redirects, streaming downloads, and cancellation.
 </details>
-
-**Related:** [Offline mode](#offline-mode), [Auto updater](#auto-updater), [Lyrics Provider](#lyrics-provider)
 
 <details>
 <summary>Sources: <i>network-client</i></summary>
@@ -2633,6 +2658,8 @@ No direct action; it powers updates and other network features.
 ---
 
 ## Command Line
+<p align="center">▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">0/0 done · 0 in progress · 0 planned</p>
 
 Prospero can be configured and launched from the command line. These arguments are implemented.
 
@@ -2681,6 +2708,8 @@ Parsed with `argparse` in `src/arg_parser.py`. Unknown arguments are ignored so 
 ---
 
 ## Integrations
+<p align="center">▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">0/3 done · 0 in progress · 3 planned</p>
 
 These connect Prospero to other tools. They are not built yet.
 
@@ -2690,13 +2719,13 @@ These connect Prospero to other tools. They are not built yet.
 
 Planned as part of the file-system provider.
 
+**Related:** [File System Provider](#file-system-provider), [Fuzzy search](#fuzzy-search)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would talk to Everything's SDK or its command-line interface.
 </details>
-
-**Related:** [File System Provider](#file-system-provider), [Fuzzy search](#fuzzy-search)
 
 <details>
 <summary>Sources: <i>everything-search</i></summary>
@@ -2718,13 +2747,13 @@ Would talk to Everything's SDK or its command-line interface.
 
 Planned. Copy something, then open Prospero to see suggested actions.
 
+**Related:** [Share Provider](#share-provider), [Tags and aliases](#tags-and-aliases)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would need a clipboard watcher and a provider that reacts to changes.
 </details>
-
-**Related:** [Share Provider](#share-provider), [Tags and aliases](#tags-and-aliases)
 
 <details>
 <summary>Sources: <i>clipboard-monitoring</i></summary>
@@ -2746,13 +2775,13 @@ Would need a clipboard watcher and a provider that reacts to changes.
 
 Planned. Typing a tag like `Power` would show all power-related commands.
 
+**Related:** [Launch applications](#launch-applications), [Clipboard monitoring](#clipboard-monitoring)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would add tags to results and include them in matching.
 </details>
-
-**Related:** [Launch applications](#launch-applications), [Clipboard monitoring](#clipboard-monitoring)
 
 <details>
 <summary>Sources: <i>tags-and-aliases</i></summary>
@@ -2771,6 +2800,8 @@ Would add tags to results and include them in matching.
 ---
 
 ## Planned Providers
+<p align="center">▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">0/6 done · 0 in progress · 6 planned</p>
 
 These providers are designed but not built yet (the color provider has some experimental work).
 
@@ -2780,13 +2811,13 @@ These providers are designed but not built yet (the color provider has some expe
 
 Planned: search by any part of a path, see file details, multi-select with `,`, and open a file with an app.
 
+**Related:** [Everything search](#everything-search), [Launch applications](#launch-applications)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Intended to use the Everything tool for search and the Windows registry for "Open With" details.
 </details>
-
-**Related:** [Everything search](#everything-search), [Launch applications](#launch-applications)
 
 <details>
 <summary>Sources: <i>file-system-provider</i></summary>
@@ -2808,13 +2839,13 @@ Intended to use the Everything tool for search and the Windows registry for "Ope
 
 Planned syntax like `Volume 5` or `<App Name> Volume 5`.
 
+**Related:** [Custom commands](#custom-commands), [Pluggable providers](#pluggable-providers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would show a slider widget and control the Windows audio session.
 </details>
-
-**Related:** [Custom commands](#custom-commands), [Pluggable providers](#pluggable-providers)
 
 <details>
 <summary>Sources: <i>volume-provider</i></summary>
@@ -2836,13 +2867,13 @@ Would show a slider widget and control the Windows audio session.
 
 Planned features include a color wheel, mode conversion (for example hex to RGB), mixing colors, and a palette. Experimental code exists but is not on the main branch yet.
 
+**Related:** [Global color calculator](#global-color-calculator), [Pluggable providers](#pluggable-providers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Built on the shared `src/color_calculator/` module, which uses `coloraide`.
 </details>
-
-**Related:** [Global color calculator](#global-color-calculator), [Pluggable providers](#pluggable-providers)
 
 <details>
 <summary>Sources: <i>color-provider</i></summary>
@@ -2864,13 +2895,13 @@ Built on the shared `src/color_calculator/` module, which uses `coloraide`.
 
 Planned: type a command and see standard output update in the result.
 
+**Related:** [Terminal mode](#terminal-mode), [Custom shell tokens](#custom-shell-tokens)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would stream process output into a custom result widget.
 </details>
-
-**Related:** [Terminal mode](#terminal-mode), [Custom shell tokens](#custom-shell-tokens)
 
 <details>
 <summary>Sources: <i>terminal-shell-provider</i></summary>
@@ -2892,13 +2923,13 @@ Would stream process output into a custom result widget.
 
 Planned; the exact sharing targets are still being decided.
 
+**Related:** [Clipboard monitoring](#clipboard-monitoring), [Pluggable providers](#pluggable-providers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Depends on the inter-provider payload design.
 </details>
-
-**Related:** [Clipboard monitoring](#clipboard-monitoring), [Pluggable providers](#pluggable-providers)
 
 <details>
 <summary>Sources: <i>share-provider</i></summary>
@@ -2920,13 +2951,13 @@ Depends on the inter-provider payload design.
 
 Planned. Would show lyrics as a result.
 
+**Related:** [Pluggable providers](#pluggable-providers), [Network client](#network-client)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would need a media-session reader and a lyrics source.
 </details>
-
-**Related:** [Pluggable providers](#pluggable-providers), [Network client](#network-client)
 
 <details>
 <summary>Sources: <i>lyrics-provider</i></summary>
@@ -2945,6 +2976,8 @@ Would need a media-session reader and a lyrics source.
 ---
 
 ## Performance & Internals
+<p align="center">▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">1/4 done · 1 in progress · 2 planned</p>
 
 <a id="optional-dependency-manager"></a>
 <details>
@@ -2952,13 +2985,13 @@ Would need a media-session reader and a lyrics source.
 
 Not exposed as a normal user-facing workflow yet. The backend can install allowlisted optional packages at pinned versions, report download progress, verify SHA-256, unpack into an app-managed modules directory, and make them importable.
 
+**Related:** [Offline mode](#offline-mode), [Pluggable providers](#pluggable-providers)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 `src/package_manager/` contains the implementation: `PackageManager` (install/remove/track), allowlist/wheel selection (`_allowlist.py`), download via shared `NetworkClient`, SHA-256 verification and storage (`_storage.py`), and a custom import finder (`_finder.py`).
 </details>
-
-**Related:** [Offline mode](#offline-mode), [Pluggable providers](#pluggable-providers)
 
 <details>
 <summary>Sources: <i>optional-dependency-manager</i></summary>
@@ -2981,13 +3014,13 @@ Not exposed as a normal user-facing workflow yet. The backend can install allowl
 
 Ongoing work. Some improvements are already in place, but memory use is still being reduced.
 
+**Related:** [Threaded search](#threaded-search), [Icon caching](#icon-caching), [Known Issues](#@known_issues)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Goals include caching and reusing `QImage`/`QPixmap`, loading constants only when needed, and tracking and freeing Qt objects as soon as they are unused.
 </details>
-
-**Related:** [Threaded search](#threaded-search), [Icon caching](#icon-caching), [Known Issues](#@known_issues)
 
 <details>
 <summary>Sources: <i>lower-memory-use</i></summary>
@@ -3010,13 +3043,13 @@ Goals include caching and reusing `QImage`/`QPixmap`, loading constants only whe
 
 Planned. Default mode would be Insert, with a Normal mode using `h`/`l`, `j`/`k`, `w`/`b`/`$`, `a`/`i`, `dd`, and more.
 
+**Related:** [Result navigation](#result-navigation), [Running a result](#running-a-result)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would add a key-handling mode layer to the query box and results list.
 </details>
-
-**Related:** [Result navigation](#result-navigation), [Running a result](#running-a-result)
 
 <details>
 <summary>Sources: <i>vim-mode</i></summary>
@@ -3038,13 +3071,13 @@ Would add a key-handling mode layer to the query box and results list.
 
 Planned. Like the calculator's `;`, but for actions.
 
+**Related:** [Custom commands](#custom-commands), [Terminal mode](#terminal-mode)
+
 <details>
 <summary><b>Developer notes</b></summary>
 
 Would extend the `;` handling to non-calculator results.
 </details>
-
-**Related:** [Custom commands](#custom-commands), [Terminal mode](#terminal-mode)
 
 <details>
 <summary>Sources: <i>multi-command</i></summary>
@@ -3064,6 +3097,8 @@ Would extend the `;` handling to non-calculator results.
 ---
 
 ## Known Issues
+<p align="center">▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">0/0 done · 0 in progress · 0 planned</p>
 
 These are bugs or rough edges that are still open.
 
@@ -3096,6 +3131,8 @@ These are bugs or rough edges that are still open.
 ---
 
 ## Future Ideas
+<p align="center">▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</p>
+<p align="center">0/0 done · 0 in progress · 0 planned</p>
 
 Ideas that are interesting but not committed to yet.
 

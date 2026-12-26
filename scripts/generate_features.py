@@ -141,6 +141,8 @@ def parse_fields(lines: list[str], where: str) -> tuple[dict[str, str], dict[str
             raise DocsError(f"{where}: unexpected text outside a field or section: {line!r}")
     close_field()
     close_section()
+    values = {key: value.replace("\\n", "\n") for key, value in values.items()}
+    sections = {key: value.replace("\\n", "\n") for key, value in sections.items()}
     return values, sections
 
 
@@ -440,6 +442,86 @@ def status_emoji(status: str) -> str:
     return STATUS_EMOJI.get(status, "📝")
 
 
+def entry_status(entry: Entry) -> str:
+    return entry.status or ("canceled" if entry.canceled else "planned")
+
+
+@dataclass
+class StatusCounts:
+    done: int = 0
+    in_progress: int = 0
+    planned: int = 0
+    canceled: int = 0
+
+    @property
+    def total_bar(self) -> int:
+        return self.done + self.in_progress + self.planned
+
+
+def status_counts(entries: list[Entry]) -> StatusCounts:
+    counts = StatusCounts()
+    for entry in entries:
+        status = entry_status(entry)
+        if status == "implemented":
+            counts.done += 1
+        elif status in {"in progress", "in review"}:
+            counts.in_progress += 1
+        elif status == "canceled":
+            counts.canceled += 1
+        else:
+            counts.planned += 1
+    return counts
+
+
+def render_progress_bar(counts: StatusCounts, width: int = 20) -> str:
+    total = counts.total_bar
+    if total == 0:
+        return "▱" * width
+    filled = int(counts.done * width / total + 0.5)
+    return "▰" * filled + "▱" * (width - filled)
+
+
+def render_status_progress(entries: list[Entry]) -> str:
+    counts = status_counts(entries)
+    bar = render_progress_bar(counts)
+    parts = [
+        f"{counts.done}/{counts.total_bar} done",
+        f"{counts.in_progress} in progress",
+        f"{counts.planned} planned",
+    ]
+    if counts.canceled:
+        parts.append(f"{counts.canceled} canceled")
+    return f'<p align="center">{bar}</p>\n<p align="center">{" · ".join(parts)}</p>'
+
+
+def todo_counts(entry: Entry) -> tuple[int, int] | None:
+    text = "\n".join(part for part in (entry.how, entry.dev) if part)
+    if not text:
+        return None
+    done = 0
+    total = 0
+    for line in text.splitlines():
+        match = re.match(r"^\s*[-*] \[([ xX])\]\s+", line)
+        if not match:
+            continue
+        total += 1
+        if match.group(1).lower() == "x":
+            done += 1
+    if total == 0:
+        return None
+    return done, total
+
+
+def render_todo_progress(entry: Entry) -> str | None:
+    counts = todo_counts(entry)
+    if counts is None:
+        return None
+    done, total = counts
+    bar_counts = StatusCounts(done=done, planned=total - done)
+    bar = render_progress_bar(bar_counts, width=10)
+    return f"**Tasks:** {bar}  {done}/{total} done"
+
+
 def details(label: str, body: str, nested: tuple[str, str] | None = None) -> list[str]:
     lines = ["<details>", f"<summary>{label}</summary>", "", body]
     if nested and nested[1]:
@@ -478,7 +560,7 @@ def render_related(entry: Entry, titles: dict[str, str]) -> str:
 
 
 def render_entry(entry: Entry, titles: dict[str, str]) -> list[str]:
-    status = entry.status or ("canceled" if entry.canceled else "planned")
+    status = entry_status(entry)
     summary = entry.summary
     if entry.canceled:
         summary = f"{summary} {entry.canceled}".strip()
@@ -487,15 +569,18 @@ def render_entry(entry: Entry, titles: dict[str, str]) -> list[str]:
         label += f": {summary}"
 
     body_parts: list[str] = []
+    todo = render_todo_progress(entry)
+    if todo:
+        body_parts.append(todo)
     if entry.how:
         body_parts.append(entry.how)
+    related = render_related(entry, titles)
+    if related:
+        body_parts.append(related)
     if entry.dev:
         body_parts.append(
             f"<details>\n<summary><b>Developer notes</b></summary>\n\n{entry.dev}\n</details>"
         )
-    related = render_related(entry, titles)
-    if related:
-        body_parts.append(related)
     sources = render_sources(entry)
     if sources:
         body_parts.append(sources)
@@ -513,6 +598,9 @@ def render_section(entry: Entry, titles: dict[str, str]) -> list[str]:
         body_parts.append(entry.summary)
     if entry.how:
         body_parts.append(entry.how)
+    todo = render_todo_progress(entry)
+    if todo:
+        body_parts.append(todo)
     if entry.dev:
         body_parts.append(
             f"<details>\n<summary><b>Developer notes</b></summary>\n\n{entry.dev}\n</details>"
@@ -553,7 +641,7 @@ def render(docs: Docs) -> str:
         "",
     ]
     lines += [f"- [{category.name}](#{slug(category.name)})" for category in docs.categories]
-    lines += ["", "---", ""]
+    lines += ["", render_status_progress(docs.entries), "", "---", ""]
 
     ordered = sorted(docs.entries, key=lambda entry: entry.index)
     sections_by_category: dict[str, list[Entry]] = {}
@@ -562,12 +650,13 @@ def render(docs: Docs) -> str:
 
     for category in docs.categories:
         lines.append(f"## {category.name}")
+        category_entries = [entry for entry in ordered if entry.category == category.name]
+        lines.append(render_status_progress(category_entries))
         lines.append("")
         if category.description:
             lines += [category.description, ""]
-        for entry in ordered:
-            if entry.category == category.name:
-                lines += render_entry(entry, titles)
+        for entry in category_entries:
+            lines += render_entry(entry, titles)
         for section in sections_by_category.get(category.name, []):
             lines += render_section(section, titles)
         lines += ["---", ""]

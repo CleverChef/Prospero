@@ -55,7 +55,7 @@ def write_sources(tmp_path: Path, source: str = SOURCE, roadmap: str = ROADMAP) 
 def test_real_sources_parse() -> None:
     docs = gf.parse_roadmap(gf.ROADMAP)
     gf.parse_source_docstrings(docs)
-    assert len(docs.entries) == 97
+    assert len(docs.entries) == 98
     assert len(docs.sections) == 3
 
 
@@ -291,3 +291,38 @@ summary: G.
     alpha = next(entry for entry in docs.entries if entry.id == "alpha")
     assert alpha.related == ["gamma", "beta"]
     assert alpha.field_sources["related"] == "roadmap:ROADMAP.md#alpha; src/feature.py:1"
+
+
+def test_render_status_progress_counts_review_as_in_progress() -> None:
+    entries = [
+        gf.Entry(id="a", title="A", category="C", status="implemented", source="x", index=0),
+        gf.Entry(id="b", title="B", category="C", status="in review", source="x", index=1),
+        gf.Entry(id="c", title="C2", category="C", status="planned", source="x", index=2),
+        gf.Entry(id="d", title="D", category="C", status="canceled", source="x", index=3),
+    ]
+    line = gf.render_status_progress(entries)
+    assert '<p align="center">▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱</p>' in line
+    assert '<p align="center">1/3 done · 1 in progress · 1 planned · 1 canceled</p>' in line
+    assert "🟥" not in line
+    assert "🟩" not in line
+    assert "🟨" not in line
+    assert "⬜" not in line
+
+
+def test_render_todo_progress_above_dev_notes() -> None:
+    entry = gf.Entry(
+        id="x",
+        title="X",
+        category="C",
+        status="in progress",
+        summary="S",
+        how="Do thing.\n- [x] done\n- [ ] todo",
+        dev="Notes",
+        source="x",
+        index=0,
+        field_sources={"title": "x"},
+    )
+    out = "\n".join(gf.render_entry(entry, {"x": "X"}))
+    assert "**Tasks:** ▰▰▰▰▰▱▱▱▱▱  1/2 done" in out
+    assert '<p align="center">' not in out
+    assert out.index("**Tasks:**") < out.index("<summary><b>Developer notes</b></summary>")
