@@ -1,17 +1,3 @@
-"""feature: window-position-and-size
-title: Window position and size
-status: implemented
-summary: Remember where the window opens and how big it is, using relative or absolute values.
-
-## Details
-
-Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of `relative` or `absolute`, a "remember" option for position, and separate values for relative (percentage) and absolute (pixel) modes.
-
-## Developer notes
-
-Defined in `src/configs/categories/window_geometry_category.py`, which can convert between relative and absolute coordinates.
-"""
-
 from typing import Annotated, Literal
 
 from pydantic import Field

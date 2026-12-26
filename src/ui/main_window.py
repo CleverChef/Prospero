@@ -108,6 +108,19 @@ It's hard _or not possible by me_ to draw a shadow to the window with trunslucen
 Current plan is to place another window underneath the main window solely for the shadow.
 Or try with the use of OS specific APIs.
 
+feature: window-position-and-size
+title: Window position and size
+status: implemented
+summary: Remember where the window opens and how big it is, using relative or absolute values.
+
+## Details
+
+Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of `relative` or `absolute`, a "remember" option for position, and separate values for relative (percentage) and absolute (pixel) modes.
+
+## Developer notes
+
+Configured in `src/configs/categories/window_geometry_category.py` (converts between relative and absolute coordinates). `MainWindow` applies it via `_update_pos()` / `_update_size()` and updates/saves position on drag when "remember" is enabled.
+
 """
 
 import logging

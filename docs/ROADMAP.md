@@ -242,6 +242,13 @@ category: Configuration & Settings
 
 ## maximum-results
 category: Configuration & Settings
+title: Maximum results
+status: planned
+summary: Control how many results a provider returns.
+details:
+  Planned. The config field `general.results_box.maximum_results` exists (default `5`), but the limit is not wired into provider result handling yet.
+dev:
+  Config field is defined in `src/configs/categories/general_category.py`; result limiting still needs to be applied where providers/results are collected.
 
 ## window-position-and-size
 category: Configuration & Settings

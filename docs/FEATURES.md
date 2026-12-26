@@ -1616,11 +1616,11 @@ Config field is defined in `src/configs/categories/general_category.py`; result 
 <summary>Sources: <i>maximum-results</i></summary>
 
 - `category` ← `roadmap:docs/ROADMAP.md#maximum-results`
-- `dev` ← `src/configs/categories/general_category.py:1`
-- `how` ← `src/configs/categories/general_category.py:1`
-- `status` ← `src/configs/categories/general_category.py:1`
-- `summary` ← `src/configs/categories/general_category.py:1`
-- `title` ← `src/configs/categories/general_category.py:1`
+- `dev` ← `roadmap:docs/ROADMAP.md#maximum-results`
+- `how` ← `roadmap:docs/ROADMAP.md#maximum-results`
+- `status` ← `roadmap:docs/ROADMAP.md#maximum-results`
+- `summary` ← `roadmap:docs/ROADMAP.md#maximum-results`
+- `title` ← `roadmap:docs/ROADMAP.md#maximum-results`
 </details>
 
 ---
@@ -1634,18 +1634,18 @@ Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Defined in `src/configs/categories/window_geometry_category.py`, which can convert between relative and absolute coordinates.
+Configured in `src/configs/categories/window_geometry_category.py` (converts between relative and absolute coordinates). `MainWindow` applies it via `_update_pos()` / `_update_size()` and updates/saves position on drag when "remember" is enabled.
 </details>
 
 <details>
 <summary>Sources: <i>window-position-and-size</i></summary>
 
 - `category` ← `roadmap:docs/ROADMAP.md#window-position-and-size`
-- `dev` ← `src/configs/categories/window_geometry_category.py:1`
-- `how` ← `src/configs/categories/window_geometry_category.py:1`
-- `status` ← `src/configs/categories/window_geometry_category.py:1`
-- `summary` ← `src/configs/categories/window_geometry_category.py:1`
-- `title` ← `src/configs/categories/window_geometry_category.py:1`
+- `dev` ← `src/ui/main_window.py:111`
+- `how` ← `src/ui/main_window.py:111`
+- `status` ← `src/ui/main_window.py:111`
+- `summary` ← `src/ui/main_window.py:111`
+- `title` ← `src/ui/main_window.py:111`
 </details>
 
 ---
@@ -2619,7 +2619,7 @@ Goals include caching and reusing `QImage`/`QPixmap`, loading constants only whe
 </details>
 
 <details>
-<summary>📝 <b>VIM mode</b>: Edit the query with VIM-style keys.</summary>
+<summary>📝 <b>VIM mode</b>: Edit the query and select results with VIM-style keys.</summary>
 
 Planned. Default mode would be Insert, with a Normal mode using `h`/`l`, `j`/`k`, `w`/`b`/`$`, `a`/`i`, `dd`, and more.
 
