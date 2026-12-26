@@ -1,3 +1,9 @@
+"""Loading indicator request used by providers to signal background work.
+
+Providers send a `LoadingRequest` to the main window while work is in progress.
+The window keeps active requests and shows the query-box loading animation until
+all providers have answered."""
+
 from collections.abc import Callable
 from dataclasses import dataclass, field
 

@@ -1,23 +1,24 @@
 # Prospero — Feature Reference
 
+> Generated file. Edit `docs/ROADMAP.md` and the docstrings next to the source code instead.
+
 This is the full list of everything Prospero does, everything it is working on, and everything that is planned.
 
-Every feature follows the same shape:
+Every feature is a collapsible entry:
 
-1. A heading with its **status** (for example `Feature name _implemented_`).
-2. A one-line summary.
-3. A fold-out **How to use** section with examples.
-4. A nested fold-out **Developer notes** section, for people working on the code.
+1. The collapsed line shows the status emoji, title, and a one-line summary.
+2. Open it for **Details** (what it does / how to use it).
+3. **Developer notes** are nested inside when there are implementation details.
 
 **Status legend**
 
-| Tag            | Meaning                                                          |
+| Status         | Meaning                                                          |
 | -------------- | ---------------------------------------------------------------- |
-| _implemented_  | Works today and is part of the main branch.                      |
-| _in progress_  | Partly built, or built only on a development branch.             |
-| _in review_    | Built and being tested or polished before it is considered done. |
-| _planned_      | Designed or wanted, but not built yet.                           |
-| _canceled_     | Thought about, then decided against.                             |
+| ✅ Implemented | Works today and is part of the main branch.                      |
+| 🚧 In progress | Partly built, or built only on a development branch.             |
+| 👀 In review   | Built and being tested or polished before it is considered done. |
+| 📝 Planned     | Designed or wanted, but not built yet.                           |
+| ❌ Canceled    | Thought about, then decided against.                             |
 
 **Jump to a category**
 
@@ -43,12 +44,8 @@ Every feature follows the same shape:
 
 ## Using Prospero
 
-### Global hotkey _implemented_
-
-Press `Alt + Space` from anywhere to open Prospero or select all query.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Global hotkey</b>: Press `Alt + Space` from anywhere to open Prospero or select all query.</summary>
 
 With Prospero running in the background, press `Alt + Space`. The window appears in front of whatever you are doing and the query box is focused, so you can start typing right away. Pressing `Esc` hides it.
 
@@ -59,30 +56,48 @@ On Linux the hotkey works on X11 out of the box. On Wayland, whether a global sh
 
 The hotkey is handled by `src/hotkey_listener.py` using `pynput`. On Windows it installs a low-level event filter that watches for the left Alt key held while Space is pressed, emits a Qt signal, and suppresses the key so Windows does not also act on it. On other platforms pynput does not support suppressing events (on X11) so the plain listener is used and the key also reaches the focused window. `src/main.py` connects that signal to show or hide the main window.
 </details>
-</details>
-
-### The main window _implemented_
-
-A frameless, always-on-top window with rounded corners that fades and slides in when opened.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>global-hotkey</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#global-hotkey`
+- `dev` ← `src/platform_specific/hotkeys.py:3`
+- `how` ← `src/platform_specific/hotkeys.py:3`
+- `status` ← `src/platform_specific/hotkeys.py:3`
+- `summary` ← `src/platform_specific/hotkeys.py:3`
+- `title` ← `src/platform_specific/hotkeys.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>The main window</b>: A frameless, always-on-top window with rounded corners that fades and slides in when opened.</summary>
 
 The window holds the query box at the top and the list of results below it. It always stays above other windows so it never gets buried. Drag it by the background to move it, and if "remember position" is on, it reopens where you left it.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Implemented in `src/ui/main_window.py`. It uses a translucent background plus a corner mask overlay (`src/ui/_corner_mas_overlay.py`) for the rounded shape. Size and position are driven by `src/configs/categories/window_geometry_category.py`.
+Implemented in `src/ui/main_window.py`. Uses `FramelessWindowHint`, `WindowStaysOnTopHint`, and a translucent background, plus a corner mask overlay (`src/ui/_corner_mas_overlay.py`) for the rounded shape. Size and position are driven by `src/configs/categories/window_geometry_category.py`. Scrolling long names/descriptions (a `ScrollingLabel` widget on a development branch) is a possible future polish.
 </details>
-</details>
-
-### Fuzzy search _implemented_
-
-Typing part of a name finds it, even if the letters are not next to each other.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>the-main-window</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#the-main-window`
+- `dev` ← `src/ui/main_window.py:1`
+- `how` ← `src/ui/main_window.py:1`
+- `status` ← `src/ui/main_window.py:1`
+- `summary` ← `src/ui/main_window.py:1`
+- `title` ← `src/ui/main_window.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Fuzzy search</b>: Typing part of a name finds it, even if the letters are not next to each other.</summary>
 
 You do not need to type things exactly. Typing `vsc` can find "Visual Studio Code". The best match is selected automatically, and matched letters are highlighted in each result.
 
@@ -91,51 +106,78 @@ You do not need to type things exactly. Typing `vsc` can find "Visual Studio Cod
 
 `src/fuzzy_finder.py` implements a subsequence matcher with scoring bonuses for word boundaries, camelCase, and consecutive matches, similar to the fuzzy scoring in `fzf` and VS Code. `IncrementalMatcher` keeps a shrinking candidate list, so typing one more letter only re-checks the previous survivors instead of everything.
 </details>
-</details>
-
-### Result navigation _implemented_
-
-Move through results with the keyboard and run the one you want.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>fuzzy-search</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#fuzzy-search`
+- `dev` ← `src/fuzzy_finder.py:32`
+- `how` ← `src/fuzzy_finder.py:32`
+- `status` ← `src/fuzzy_finder.py:32`
+- `summary` ← `src/fuzzy_finder.py:32`
+- `title` ← `src/fuzzy_finder.py:32`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Result navigation</b>: Move through results with the keyboard and run the one you want.</summary>
 
 - `Tab` or `Down` — next result
 - `Shift + Tab` or `Up` — previous result
 - `Enter` — run the selected result
 - `Esc` — close the window
 
-The list wraps around, so pressing Down on the last result goes back to the first.
-
 <details>
 <summary><b>Developer notes</b></summary>
 
 Focus is tracked in `MainWindow` (`_shadow_focused_idx`) and drawn by `src/ui/_focused_result_bar.py`. The results scroll area auto-scrolls to keep the focused item visible.
 </details>
-</details>
-
-### Running a result _implemented_
-
-Each result knows what to do when it is chosen, and can offer more than one action.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>result-navigation</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#result-navigation`
+- `dev` ← `src/ui/main_window.py:14`
+- `how` ← `src/ui/main_window.py:14`
+- `status` ← `src/ui/main_window.py:14`
+- `summary` ← `src/ui/main_window.py:14`
+- `title` ← `src/ui/main_window.py:14`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Running a result</b>: Each result knows what to do when it is chosen, and can offer more than one action.</summary>
 
 Press `Enter` on a result to run its main action. For example, a calculator result copies the answer, and an application result launches the app. Some results also support an "expand" action for seeing more options in the future.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Results extend `BaseResult` in `src/providers/base_result_and_widgets.py`. The actions are `ExecutionAction.Trigger` (the main action) and `ExecutionAction.Expand` (extra options). A result can also ask the window to close after it runs, or show a suggestion in the query box.
+Results extend `BaseResult` in `src/providers/base_result.py`. The actions are `ExecutionAction.Trigger` (the main action) and `ExecutionAction.Expand` (extra options). A result can also ask the window to close after it runs, or show a suggestion in the query box.
 </details>
-</details>
-
-### Terminal mode _implemented_
-
-Run Prospero inside a terminal instead of as a window.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>running-a-result</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#running-a-result`
+- `dev` ← `src/providers/base_result.py:1`
+- `how` ← `src/providers/base_result.py:1`
+- `status` ← `src/providers/base_result.py:1`
+- `summary` ← `src/providers/base_result.py:1`
+- `title` ← `src/providers/base_result.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Terminal mode</b>: Run Prospero inside a terminal instead of as a window.</summary>
+
+_This was implemented for debug and kept it for anyone needs it for some reason._
 
 ```sh
 prospero --cli
@@ -148,14 +190,23 @@ Type a query, press Enter to run the first result, and press `Ctrl + C` to quit.
 
 `main.cli()` in `src/main.py` renders results to stdout using ANSI codes and reads input with `msvcrt` on Windows and `termios`/`tty` elsewhere. It reuses the same providers as the window, so both modes stay in sync.
 </details>
-</details>
-
-### Tray icon _implemented_
-
-Prospero lives in the system tray while it is running.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>terminal-mode</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#terminal-mode`
+- `dev` ← `src/main.py:1`
+- `how` ← `src/main.py:1`
+- `status` ← `src/main.py:1`
+- `summary` ← `src/main.py:1`
+- `title` ← `src/main.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Tray icon</b>: Prospero lives in the system tray while it is running.</summary>
 
 Look for the Prospero icon in the notification area (Windows) or the status area (Linux). It keeps the app in the background and gives a place to interact with it without the main window being open.
 
@@ -164,22 +215,70 @@ Look for the Prospero icon in the notification area (Windows) or the status area
 
 Created in `src/main.py` alongside the `QApplication`, using the icon files in `assets/icon/`. On Linux this needs a desktop with a status-notifier host; on GNOME you may need the AppIndicator extension.
 </details>
-</details>
-
-### Auto start on login _implemented_
-
-Ask the desktop to launch Prospero when you sign in.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>tray-icon</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#tray-icon`
+- `dev` ← `src/main.py:20`
+- `how` ← `src/main.py:20`
+- `status` ← `src/main.py:20`
+- `summary` ← `src/main.py:20`
+- `title` ← `src/main.py:20`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Auto start on login</b>: Ask the desktop to launch Prospero when you sign in.</summary>
 
 Type `Add Prospero to Scheduled Tasks` and press Enter. To undo it, use `Remove Prospero from Scheduled Tasks`.
+On Windows this is handled by registering a logon task.
+On Linux it is handled by writing an XDG autostart entry to `~/.config/autostart/Prospero.desktop`.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 On Windows this is handled by `src/platform_specific/windows/startup.py`, which registers a logon task. On Linux it is handled by `src/platform_specific/linux/startup.py`, which writes an XDG autostart entry to `~/.config/autostart/Prospero.desktop`. `src/platform_specific/startup.py` picks the right module for the platform, and the commands live in the command provider. Both startup entries pass `--hidden`, so Prospero starts in the tray and shows its window only when the hotkey or tray icon is used.
 </details>
+
+<details>
+<summary>Sources: <i>auto-start-on-login</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#auto-start-on-login`
+- `dev` ← `src/platform_specific/startup.py:3`
+- `how` ← `src/platform_specific/startup.py:3`
+- `status` ← `src/platform_specific/startup.py:3`
+- `summary` ← `src/platform_specific/startup.py:3`
+- `title` ← `src/platform_specific/startup.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Timed commands</b>: Trigger any result after a delay.</summary>
+
+Planned. For example, schedule a selected result to run after 5 minutes.
+
+<details>
+<summary><b>Developer notes</b></summary>
+
+Global feature idea (not command-provider specific): would need delay parsing/scheduling and a way to run a chosen result later.
+</details>
+
+<details>
+<summary>Sources: <i>timed-commands</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#timed-commands`
+- `dev` ← `roadmap:docs/ROADMAP.md#timed-commands`
+- `how` ← `roadmap:docs/ROADMAP.md#timed-commands`
+- `summary` ← `roadmap:docs/ROADMAP.md#timed-commands`
+- `title` ← `roadmap:docs/ROADMAP.md#timed-commands`
+</details>
+
+---
 </details>
 
 ---
@@ -188,12 +287,8 @@ On Windows this is handled by `src/platform_specific/windows/startup.py`, which 
 
 Providers are the pieces that answer your query. Each one looks for a different kind of result, and they all search at the same time.
 
-### Pluggable providers _implemented_
-
-The launcher does not hard-code what it can find. Each feature is a provider that plugs into the same system.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Pluggable providers</b>: The launcher does not hard-code what it can find. Each feature is a provider that plugs into the same system.</summary>
 
 This is automatic. When you type, every enabled provider is asked, and all of their results are merged and sorted by score.
 
@@ -202,78 +297,48 @@ This is automatic. When you type, every enabled provider is asked, and all of th
 
 `src/providers/_base_provider.py` defines `BaseProvider` with a `search()` method. The registry in `src/providers/__init__.py` keeps a list of provider classes and live instances. See `FEATURES.md` sections below for the built-in providers.
 </details>
-</details>
-
-### Enable or disable a provider _implemented_
-
-Turn a provider on or off while the app is running.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>pluggable-providers</i></summary>
 
-With `--debug`, type `Enable Provider:` or `Disable Provider:` and choose the provider from the results. Providers also have enable/disable hooks that run when their state changes.
+- `category` ← `roadmap:docs/ROADMAP.md#pluggable-providers`
+- `dev` ← `src/providers/__init__.py:9`
+- `how` ← `src/providers/__init__.py:9`
+- `status` ← `src/providers/__init__.py:9`
+- `summary` ← `src/providers/__init__.py:9`
+- `title` ← `src/providers/__init__.py:9`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>✅ <b>Enable or disable a provider</b>: Provider enable/disable is implemented in the backend, but there is no normal settings UI for it yet.</summary>
 
-`enable_provider()` and `disable_provider()` in `src/providers/__init__.py` move types between `PROVIDERS_I` and `DISABLED_PROVIDERS` and call the `enable_hook()` / `disable_hook()` methods.
-</details>
-</details>
-
-### Threaded search _implemented_
-
-Every provider searches on its own background thread, so a slow provider never freezes the window.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Just type. Slow providers (like loading the app list) show a loading indicator while they work, and the window stays responsive.
+In normal use there is no frontend control for this yet. When Prospero is started with `--debug`, the debug provider exposes `Enable Provider:` and `Disable Provider:` commands so you can toggle providers from the results list.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-A shared `THREAD_POOL` in `src/global_threading.py` runs the work. `BaseProvider.search_async()` submits `search()` to the pool and reports back through a callback.
+The backend lives in `src/providers/__init__.py`: `enable_provider()` and `disable_provider()` move provider classes between `PROVIDERS_I` and `DISABLED_PROVIDERS` and call `enable_hook()` / `disable_hook()`. The user-facing commands are currently registered by the debug provider (`src/providers/debug_provider.py`), so they are only available in `--debug` mode.
 </details>
-</details>
-
-### Loading indicator requests _implemented_
-
-A provider can ask the UI to show that it is still busy.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>enable-or-disable-a-provider</i></summary>
 
-Nothing to do — you will see the loading animation in the query box while a provider is still working. It disappears once all providers have answered.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Providers send a `LoadingRequest` (`src/providers/_loading_request.py`). The main window keeps a list of active requests and shows the loading state until the list is empty.
-</details>
-</details>
-
-### Custom result widgets _implemented_
-
-A provider can show its results with its own widget instead of the default row.
-
-<details>
-<summary><b>How to use</b></summary>
-
-This is automatic per provider. For example, the updater shows a custom widget with a progress display.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-`BaseResult` has a `result_widget_factory`. When present, the window builds that widget instead of the default `ResultBox`. Widgets should be updatable so the same one can be reused when results change.
-</details>
+- `category` ← `roadmap:docs/ROADMAP.md#enable-or-disable-a-provider`
+- `dev` ← `src/providers/__init__.py:22`
+- `how` ← `src/providers/__init__.py:22`
+- `status` ← `src/providers/__init__.py:22`
+- `summary` ← `src/providers/__init__.py:22`
+- `title` ← `src/providers/__init__.py:22`
 </details>
 
-### One dataclass for results and choices _implemented_
-
-Search results and fuzzy-matching choices are the same object, so there is less duplication.
+---
+</details>
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>One dataclass for results and choices</b>: Search results and fuzzy-matching choices are the same object, so there is less duplication.</summary>
 
 No user-facing action; it is an internal cleanup that makes results and matching behave consistently.
 
@@ -282,30 +347,73 @@ No user-facing action; it is an internal cleanup that makes results and matching
 
 `BaseResult` doubles as a fuzzy choice: providers fill `search_targets` with every string worth searching (name, description, path), and the matcher writes `score` plus `matched` — one `(target_index, score, positions)` entry per successful target, best first. `text` remains the displayed label.
 </details>
-</details>
-
-### Provider-defined placeholder tokens _planned_
-
-Let a provider register its own tokens for the query box placeholder.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>one-dataclass-for-results-and-choices</i></summary>
 
-Planned. Once ready, a provider could add something like a last-answer token without changing the core app.
+- `category` ← `roadmap:docs/ROADMAP.md#one-dataclass-for-results-and-choices`
+- `dev` ← `src/providers/base_result.py:14`
+- `how` ← `src/providers/base_result.py:14`
+- `status` ← `src/providers/base_result.py:14`
+- `summary` ← `src/providers/base_result.py:14`
+- `title` ← `src/providers/base_result.py:14`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Threaded search</b>: Every provider searches on its own background thread, so a slow provider never freezes the window.</summary>
+
+Just type. Slow providers (like loading the app list) show a loading indicator while they work, and the window stays responsive.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`src/query_placeholder_tokens.py` already has a registration API. This work is about letting external providers use it and making `updated` fire correctly.
+A shared `THREAD_POOL` in `src/global_threading.py` runs the work. `BaseProvider.search_async()` submits `search()` to the pool and reports back through a callback.
 </details>
-</details>
-
-### Passing data between providers _planned_
-
-A shared "payload" so one provider can hand a value to another.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>threaded-search</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#threaded-search`
+- `dev` ← `src/providers/_base_provider.py:1`
+- `how` ← `src/providers/_base_provider.py:1`
+- `status` ← `src/providers/_base_provider.py:1`
+- `summary` ← `src/providers/_base_provider.py:1`
+- `title` ← `src/providers/_base_provider.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Custom result widgets</b>: A provider can show its results with its own widget instead of the default row.</summary>
+
+This is automatic per provider. For example, the updater shows a custom widget with a progress display.
+
+<details>
+<summary><b>Developer notes</b></summary>
+
+`BaseResult` has a `result_widget_factory`. When present, the window builds that widget instead of the default `ResultBox`. Widgets should be updatable so the same one can be reused when results change.
+</details>
+
+<details>
+<summary>Sources: <i>custom-result-widgets</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-result-widgets`
+- `dev` ← `src/ui/_results_box.py:1`
+- `how` ← `src/ui/_results_box.py:1`
+- `status` ← `src/ui/_results_box.py:1`
+- `summary` ← `src/ui/_results_box.py:1`
+- `title` ← `src/ui/_results_box.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Passing data between providers</b>: A shared "payload" so one provider can hand a value to another.</summary>
 
 Planned. The idea is to type one query, then use a result from one provider as the input for another (for example, calculate with a file's details).
 
@@ -314,16 +422,18 @@ Planned. The idea is to type one query, then use a result from one provider as t
 
 Designed in the project notes as a `Payload` type holding a file path, text, number with unit, color, app reference, window handle, process, URI, or a list of these. No implementation exists yet.
 </details>
-</details>
-
-### Auto-loading provider subclasses _canceled_
-
-The idea was for `BaseProvider` to discover all of its subclasses automatically. It was dropped because providers still need to be imported first, and the existing enable/disable system already covers the real needs.
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>Sources: <i>passing-data-between-providers</i></summary>
 
-Canceled. Provider classes are still listed explicitly in `src/providers/__init__.py`.
+- `category` ← `roadmap:docs/ROADMAP.md#passing-data-between-providers`
+- `dev` ← `roadmap:docs/ROADMAP.md#passing-data-between-providers`
+- `how` ← `roadmap:docs/ROADMAP.md#passing-data-between-providers`
+- `summary` ← `roadmap:docs/ROADMAP.md#passing-data-between-providers`
+- `title` ← `roadmap:docs/ROADMAP.md#passing-data-between-providers`
+</details>
+
+---
 </details>
 
 ---
@@ -332,12 +442,8 @@ Canceled. Provider classes are still listed explicitly in `src/providers/__init_
 
 The calculator provider evaluates math, including units, and returns an answer you can copy.
 
-### Basic arithmetic _implemented_
-
-Add, subtract, multiply, divide, and use parentheses.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Basic arithmetic</b>: Add, subtract, multiply, divide, and use parentheses.</summary>
 
 ```
 2 + 2
@@ -356,14 +462,23 @@ Supported operators: `+`, `-`, `*` or `x` (multiply), `/`, `**` or `^` (power), 
 
 Evaluation lives under `src/providers/calculator_provider/`. Numbers are represented by a `Value` object that carries a unit and supports arithmetic with other values and plain numbers.
 </details>
-</details>
-
-### Readable numbers _implemented_
-
-Underscores inside numbers are ignored, so you can group digits.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>basic-arithmetic</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#basic-arithmetic`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:1`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:1`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:1`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:1`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Readable numbers</b>: Underscores inside numbers are ignored, so you can group digits.</summary>
 
 ```
 1_000_000 + 5
@@ -376,14 +491,23 @@ The result is the same as typing `1000000 + 5`.
 
 The number patterns in the calculator strip `_` characters before evaluation.
 </details>
-</details>
-
-### Scientific notation _implemented_
-
-Numbers with exponents are understood.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>readable-numbers</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#readable-numbers`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:24`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:24`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:24`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:24`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:24`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Scientific notation</b>: Numbers with exponents are understood.</summary>
 
 ```
 1e3 + 2e2
@@ -394,34 +518,53 @@ Numbers with exponents are understood.
 
 Handled by the calculator's number patterns. A known gap is that a unit cannot yet be attached to a scientific number — see [Known Issues](#known-issues).
 </details>
-</details>
-
-### Different number bases _implemented_
-
-Binary, octal, and hexadecimal numbers are accepted, including with decimal points.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>scientific-notation</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#scientific-notation`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:41`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:41`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:41`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:41`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:41`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Different number bases</b>: Binary, octal, and hexadecimal numbers are accepted, including with decimal points.</summary>
 
 ```
 0b1010    (binary)
 0o17      (octal)
 0x1f      (hex)
 ```
+The `0` prefix is optional.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Base prefixes are parsed by the calculator. Custom bases beyond these three are still planned.
 </details>
-</details>
-
-### Multiple calculations _implemented_
-
-Run several expressions at once by separating them with a semicolon.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>different-number-bases</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#different-number-bases`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:56`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:56`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:56`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:56`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:56`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Multiple calculations</b>: Run several expressions at once by separating them with a semicolon.</summary>
 
 ```
 2 + 2 ; 3 * 3 ; 10 / 2
@@ -434,14 +577,23 @@ Each expression is evaluated, and you get all of the answers.
 
 The `;` split and per-part evaluation are handled in `src/providers/calculator_provider/`. This also understands simple variable assignment.
 </details>
-</details>
-
-### Unit conversion _implemented_
-
-Convert between units of the same kind.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>multiple-calculations</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#multiple-calculations`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:74`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:74`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:74`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:74`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:74`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Unit conversion</b>: Convert between units of the same kind.</summary>
 
 ```
 10 km to miles
@@ -456,14 +608,23 @@ Supported kinds include length, mass, volume, data, and time. Temperature units 
 
 Unit definitions and factors live in `src/providers/calculator_provider/nl_calc/unit_relations.py`. Conversion checks that the two units share a dimension before converting.
 </details>
-</details>
-
-### Copy the answer _implemented_
-
-Running a calculator result copies it to the clipboard.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>unit-conversion</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#unit-conversion`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:91`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:91`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:91`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:91`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:91`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Copy the answer</b>: Running a calculator result copies it to the clipboard.</summary>
 
 Type an expression and press `Enter`. The answer is copied and can be pasted anywhere with `Ctrl + V`.
 
@@ -472,14 +633,23 @@ Type an expression and press `Enter`. The answer is copied and can be pasted any
 
 `CalcResult.execute()` copies its text. It uses `pyperclip` if available and falls back to the Qt clipboard.
 </details>
-</details>
-
-### Custom number bases _planned_
-
-Support bases beyond binary, octal, and hexadecimal, up to base 36 and possibly higher.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>copy-the-answer</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#copy-the-answer`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:110`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:110`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:110`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:110`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:110`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Custom number bases</b>: Support bases beyond binary, octal, and hexadecimal, up to base 36 and possibly higher.</summary>
 
 Planned syntax such as `36:[0-9a-z]`. Not available yet.
 
@@ -488,14 +658,23 @@ Planned syntax such as `36:[0-9a-z]`. Not available yet.
 
 Would extend the base parsing in the calculator. Case sensitivity is an open question for bases above 36.
 </details>
-</details>
-
-### Graph calculator _in review_
-
-Draw functions as graphs.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-number-bases</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-number-bases`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:123`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:123`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:123`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:123`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:123`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Graph calculator</b>: Draw functions as graphs.</summary>
 
 Not ready for everyday use yet. The plan is to show one or more graphs in a pane. The current approach using `pyqtgraph` is being evaluated because it is not yet fast and intuitive.
 
@@ -504,14 +683,22 @@ Not ready for everyday use yet. The plan is to show one or more graphs in a pane
 
 `pyqtgraph` is already a dependency. The graphing widget is an experiment on a development branch; the project notes include a PyQtGraph setup reference.
 </details>
-</details>
-
-### Comparing values _planned_
-
-Ask whether one value is bigger than another and get an explanation.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>graph-calculator</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#graph-calculator`
+- `dev` ← `roadmap:docs/ROADMAP.md#graph-calculator`
+- `how` ← `roadmap:docs/ROADMAP.md#graph-calculator`
+- `summary` ← `roadmap:docs/ROADMAP.md#graph-calculator`
+- `title` ← `roadmap:docs/ROADMAP.md#graph-calculator`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Comparing values</b>: Ask whether one value is bigger than another and get an explanation.</summary>
 
 Planned. For example, `1 km > 1 cm` would answer "Yes" and explain the difference.
 
@@ -520,14 +707,23 @@ Planned. For example, `1 km > 1 cm` would answer "Yes" and explain the differenc
 
 Would extend the operator handling in the calculator's value system.
 </details>
-</details>
-
-### Friendlier output _planned_
-
-Make answers read more like everyday language.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>comparing-values</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#comparing-values`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:136`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:136`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:136`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:136`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:136`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Friendlier output</b>: Make answers read more like everyday language.</summary>
 
 Planned. For example, `24 + 3 hours to days` could show `1 day 3 hours` instead of a single decimal number.
 
@@ -536,14 +732,23 @@ Planned. For example, `24 + 3 hours to days` could show `1 day 3 hours` instead 
 
 Depends on the richer `Value` design that keeps calculation details, so the output formatter knows what units are involved.
 </details>
-</details>
-
-### Custom functions, constants, and units _planned_
-
-Add your own functions, constants, and units.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>friendlier-output</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#friendlier-output`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:149`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:149`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:149`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:149`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:149`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Custom functions, constants, and units</b>: Add your own functions, constants, and units.</summary>
 
 Planned. One idea is a custom function that runs a Python snippet in a subprocess.
 
@@ -552,30 +757,47 @@ Planned. One idea is a custom function that runs a Python snippet in a subproces
 
 Needs a definition format and a loader. Related to the configurable-token work.
 </details>
-</details>
-
-### Last-answer token _planned_
-
-A token that inserts the previous calculation's result.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-functions-constants-and-units</i></summary>
 
-Planned. Useful for chaining calculations in the placeholder or a later expression.
+- `category` ← `roadmap:docs/ROADMAP.md#custom-functions-constants-and-units`
+- `dev` ← `roadmap:docs/ROADMAP.md#custom-functions-constants-and-units`
+- `how` ← `roadmap:docs/ROADMAP.md#custom-functions-constants-and-units`
+- `summary` ← `roadmap:docs/ROADMAP.md#custom-functions-constants-and-units`
+- `title` ← `roadmap:docs/ROADMAP.md#custom-functions-constants-and-units`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Last-answer token</b>: Calculator placeholder tokens expose the current and previous calculation results.</summary>
+
+Use `{provider.calc.result}` for the current calculation result and `{provider.calc.last_result}` for the previous one in the query-box placeholder. When there is no current calculation, the current-result token is empty.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-The calculator already registers `provider.calc.result` and `provider.calc.last_result` placeholder tokens; the remaining work is exposing the last answer as an insertable token.
+`CalcProvider` registers both tokens via `register_query_placeholder_token()` in `src/providers/calculator_provider/calculator_provider.py` and updates them during `search()`. Tokens are unregistered in `disable_hook()`.
 </details>
-</details>
-
-### Roman numerals _planned_
-
-Support Roman numeral input and output.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>last-answer-token</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#last-answer-token`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:162`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:162`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:162`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:162`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:162`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Roman numerals</b>: Support Roman numeral input and output.</summary>
 
 Planned, not available yet.
 
@@ -584,14 +806,23 @@ Planned, not available yet.
 
 Would be added as a number annotation in the calculator.
 </details>
-</details>
-
-### Value charts _planned_
-
-Draw a small chart for functions like `min` and `max` to show the values visually.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>roman-numerals</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#roman-numerals`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:188`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:188`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:188`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:188`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:188`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Value charts</b>: Draw a small chart for functions like `min` and `max` to show the values visually.</summary>
 
 Planned. Would only appear when the expression evaluates to those functions.
 
@@ -600,22 +831,18 @@ Planned. Would only appear when the expression evaluates to those functions.
 
 Depends on the graphing work and the richer value output.
 </details>
-</details>
-
-### Tokenizing rewrite _planned_
-
-Rewrite the calculator's evaluation using a proper tokenizer.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>value-charts</i></summary>
 
-No user-facing change expected; this is about making the calculator correct and easier to extend.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-A general expression tokenizer and parser are being developed on the `nl-expressions` branches.
+- `category` ← `roadmap:docs/ROADMAP.md#value-charts`
+- `dev` ← `roadmap:docs/ROADMAP.md#value-charts`
+- `how` ← `roadmap:docs/ROADMAP.md#value-charts`
+- `summary` ← `roadmap:docs/ROADMAP.md#value-charts`
+- `title` ← `roadmap:docs/ROADMAP.md#value-charts`
 </details>
+
+---
 </details>
 
 ---
@@ -624,12 +851,8 @@ A general expression tokenizer and parser are being developed on the `nl-express
 
 The application provider finds and launches programs on your computer.
 
-### Launch applications _implemented_
-
-Find and open applications: Start Menu shortcuts and Microsoft Store / UWP apps on Windows, and `.desktop` entries on Linux.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Launch applications</b>: Find and open applications: Start Menu shortcuts and Microsoft Store / UWP apps on Windows, and `.desktop` entries on Linux.</summary>
 
 Start typing an app's name, pick it from the results, and press `Enter`. On Windows both classic desktop shortcuts (`.lnk` files) and packaged apps are supported. On Linux the entries are read from the XDG data directories (`~/.local/share/applications`, `/usr/share/applications`, …).
 
@@ -638,14 +861,23 @@ Start typing an app's name, pick it from the results, and press `Enter`. On Wind
 
 `src/providers/application_provider/` builds a list of `AppResult`s. On Windows desktop apps are launched with `start "" "<path>"` and UWP apps with `start shell:appsFolder\<app_id>`. On Linux `_linux.py` parses `[Desktop Entry]` sections, strips the `Exec` field codes and launches the resulting argv directly with the current `AppDetail.exec_command`. `_get_app_details._build_full_app_list()` dispatches to the right implementation.
 </details>
-</details>
-
-### App icons _implemented_
-
-Each app result shows the program's real icon.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>launch-applications</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#launch-applications`
+- `dev` ← `src/providers/application_provider/_application_provider.py:3`
+- `how` ← `src/providers/application_provider/_application_provider.py:3`
+- `status` ← `src/providers/application_provider/_application_provider.py:3`
+- `summary` ← `src/providers/application_provider/_application_provider.py:3`
+- `title` ← `src/providers/application_provider/_application_provider.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>App icons</b>: Each app result shows the program's real icon.</summary>
 
 Just look at the result. While the icon is loading, a spinner is shown, and a default icon appears if one cannot be found.
 
@@ -654,99 +886,133 @@ Just look at the result. While the icon is loading, a spinner is shown, and a de
 
 On Windows icons are extracted with the Windows shell API in `src/platform_specific/windows/icons.py`. On Linux `_linux.py` resolves the freedesktop `Icon=` name to a real file (theme directories, then `/usr/share/pixmaps`) and it is loaded by `src/platform_specific/linux/icons.py`. `src/platform_specific/icons.py` is the platform facade; both feed `src/shared_ui_elements/icon.py`.
 </details>
-</details>
-
-### Recent files _implemented_
-
-Show recently used files as extra results, so you can reopen them quickly.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>app-icons</i></summary>
 
-This is off by default. Turn on `providers.app_provider.show_recent_files` in the config (or via settings when available). Recent items then appear as `App Name Recent: file`.
+- `category` ← `roadmap:docs/ROADMAP.md#app-icons`
+- `dev` ← `src/providers/application_provider/_application_provider.py:16`
+- `how` ← `src/providers/application_provider/_application_provider.py:16`
+- `status` ← `src/providers/application_provider/_application_provider.py:16`
+- `summary` ← `src/providers/application_provider/_application_provider.py:16`
+- `title` ← `src/providers/application_provider/_application_provider.py:16`
+</details>
 
-On Windows, recents come from each app's Jump Lists automatically. On a platform without a built-in source, create `recent_fetch_methods.json` in the config directory (the folder that holds `Prospero.toml`). It lists the methods Prospero should run to discover recents:
+---
+</details>
+
+<details>
+<summary>✅ <b>Recent files</b>: Show recently used files as extra results, so you can reopen them quickly.</summary>
+
+Recent-file results come from `recent_fetch_methods.json` in Prospero's config directory (`~/.config/Prospero` on Linux, `%USERPROFILE%\.config\Prospero` on Windows). Prospero creates this file on first use with a default method pointing to the built-in platform recent-fetch script.
+
+Config format (a JSON list of method objects):
 
 ```json
 [
-  {
-    "app": null,
-    "mode": "pyp",
-    "command": "/home/me/.local/share/Prospero/scripts/recent_fetch/linux.py"
-  },
-  {
-    "app": "org.kde.dolphin",
-    "mode": "shell",
-    "command": ["recent-files", "--json"]
-  }
+  {"app": null, "mode": "pyp", "command": "/path/to/recent_script.py"}
 ]
 ```
 
-A ready-made `linux.py` reads the freedesktop `recently-used.xbel` list. It ships with Linux builds and is refreshed at `<data-dir>/scripts/recent_fetch/linux.py` on startup; that is the path used in the default config. The copy is managed by Prospero, so add a separate script and config entry instead of editing it.
+Fields:
+- `app`: app id/path this method belongs to, or `null` to return recents for all apps.
+- `mode`: how `command` is executed.
+- `command`: shell command, inline Python expression, or Python script path (depends on `mode`).
 
-Each entry has:
+Modes:
+- `shell`: run `command` and parse stdout as JSON. A string command is run through the shell; a list is executed directly.
+- `pys`: evaluate `command` as a Python expression whose value must be JSON text.
+- `pyp`: execute the Python file at `command` and parse stdout as JSON. If the file is a single expression, its evaluated string value may be returned directly.
 
-- `app` — the app id or path these recents belong to, or `null` when the method returns recents for every app and Prospero filters them.
-- `mode` — `shell` runs `command` and reads its stdout; `pys` evaluates an inline Python expression; `pyp` executes a Python file and reads its stdout (or uses the value of a single expression).
-- `command` — shell command (a string goes through the shell, a list is executed directly), inline Python expression, or path to a Python file.
+Each method must output JSON as a list of objects with these fields:
 
-Shell and Python methods must produce JSON text: a list of objects with `app` (which app the file belongs to), `name` (the label shown in results), `file` (the file path), and `command` (how to open the file).
+```json
+[
+  {"app": "firefox", "name": "notes.txt", "file": "/home/user/notes.txt", "command": "xdg-open /home/user/notes.txt"}
+]
+```
 
-The XBEL reader expands desktop `Exec` field codes (`%f`, `%F`, `%u`, `%U`, `%c`, `%%`), drops `%i`/`%k`, and skips documents that no longer exist and non-file URLs such as `trash:`.
+- `app`: which app the file belongs to (matched to known apps when possible).
+- `name`: label shown in the UI.
+- `file`: file path.
+- `command`: command used to open the file.
 
-Results are cached, so a method runs once per app for the lifetime of the process. Methods execute code from the config file, so only keep commands and scripts you trust there.
+Results appear as recent-file entries in app results (for example `App Name -> file`). The parsed config and per-method results are cached unless reloaded with `use_cache=False`.
 
-> **Note:** the config-driven fetcher is not connected to a platform backend yet, so `recent_fetch_methods.json` currently has no user-visible effect.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Windows recents come from Jump Lists (`src/providers/application_provider/windows/_recents.py`). Config-driven sources are handled by `src/providers/application_provider/_recent_fetch.py`, which registers `recent_fetch_methods.json` through `src/configs/individual_configs.py`, validates results with `pydantic`, caches them per method, and runs shell commands through `utils.process.run` so launcher environment variables do not leak into child processes.
-
-The built-in scripts live in `scripts/recent_fetch/` in the source tree and are packaged into the PyInstaller bundle by `prospero.spec`. `_bundled_script_path()` resolves the source path (`<repo>/scripts/recent_fetch/`) or the frozen path (`<_MEIPASS>/scripts/recent_fetch/`), and `_ensure_script_installed()` keeps a current copy in the user data directory, replacing stale copies when the app is updated. If the installed copy is later removed, `pyp` falls back to the bundled script. Python scripts are executed in-process with stdout captured; shell methods use `utils.process.run`.
-
-The config-driven fetcher is not connected to a platform backend yet: Linux still has `supports_recent_files = False` and its `add_recent_files` is unfinished.
-</details>
-</details>
-
-### Search shortcuts by path _planned_
-
-Also match on the shortcut's path, not just its name.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned. Would let you find an app by where it lives, optionally without the Start Menu path prefix.
+Security: `shell`, `pys`, and `pyp` execute content from the config file. Only keep trusted commands/scripts in `recent_fetch_methods.json`.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`search_targets` is already a tuple; this would add the `.lnk` path (and possibly its target path) to a result's search targets.
+`src/providers/application_provider/_recent_fetch.py` loads/validates config via Pydantic models, executes methods (`_fetch_data_from_shell`, `_evaluate_python`, `_run_python_script`), and caches per method. Default platform scripts come from `scripts/recent_fetch/<platform>.py` and are installed to the data dir. `AppProvider`/`RecentInfoFetcher` merge recent items into app results; icons are resolved from the file MIME type when possible.
 </details>
-</details>
-
-### Deduplicate apps _planned_
-
-Hide duplicate entries that point to the same program.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>recent-files</i></summary>
 
-Planned. Duplicates would be detected by comparing the shortcut's target, arguments, and start-in folder.
+- `category` ← `roadmap:docs/ROADMAP.md#recent-files`
+- `dev` ← `src/providers/application_provider/_recent_fetch.py:3`
+- `how` ← `src/providers/application_provider/_recent_fetch.py:3`
+- `status` ← `src/providers/application_provider/_recent_fetch.py:3`
+- `summary` ← `src/providers/application_provider/_recent_fetch.py:3`
+- `title` ← `src/providers/application_provider/_recent_fetch.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Search shortcuts by path</b>: Also match on the shortcut's path, not just its name.</summary>
+
+Typing part of an app's path can match it. This works automatically because app paths are included in the searchable fields.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Would read those fields from the `.lnk` file during the app-details pass.
+`AppProvider._update_app_details()` adds the app id/path (`d.app_id` for UWP, `d.path` otherwise) to `search_targets`, so fuzzy matching considers it alongside name/description.
 </details>
-</details>
-
-### Open a file with an app _planned_
-
-A bridge between the application provider and the planned file-system provider.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>search-shortcuts-by-path</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#search-shortcuts-by-path`
+- `dev` ← `src/providers/application_provider/_application_provider.py:29`
+- `how` ← `src/providers/application_provider/_application_provider.py:29`
+- `status` ← `src/providers/application_provider/_application_provider.py:29`
+- `summary` ← `src/providers/application_provider/_application_provider.py:29`
+- `title` ← `src/providers/application_provider/_application_provider.py:29`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Deduplicate apps</b>: Hide duplicate entries that point to the same program.</summary>
+
+Automatic. Duplicate application entries are filtered during app discovery.
+
+<details>
+<summary><b>Developer notes</b></summary>
+
+On Windows, `src/providers/application_provider/windows/apps.py` parses `.lnk` files and skips entries whose dedupe key (target/arguments/start-in/description identity) was already seen. On Linux, `src/providers/application_provider/linux/apps.py` dedupes by desktop ID across XDG data dirs (user entries take precedence).
+</details>
+
+<details>
+<summary>Sources: <i>deduplicate-apps</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#deduplicate-apps`
+- `dev` ← `src/providers/application_provider/_application_provider.py:42`
+- `how` ← `src/providers/application_provider/_application_provider.py:42`
+- `status` ← `src/providers/application_provider/_application_provider.py:42`
+- `summary` ← `src/providers/application_provider/_application_provider.py:42`
+- `title` ← `src/providers/application_provider/_application_provider.py:42`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Open a file with an app</b>: A bridge between the application provider and the planned file-system provider.</summary>
 
 Planned. The idea is to pick a file and then pick the app to open it with.
 
@@ -755,6 +1021,18 @@ Planned. The idea is to pick a file and then pick the app to open it with.
 
 Depends on the inter-provider payload design and the file-system provider.
 </details>
+
+<details>
+<summary>Sources: <i>open-a-file-with-an-app</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#open-a-file-with-an-app`
+- `dev` ← `roadmap:docs/ROADMAP.md#open-a-file-with-an-app`
+- `how` ← `roadmap:docs/ROADMAP.md#open-a-file-with-an-app`
+- `summary` ← `roadmap:docs/ROADMAP.md#open-a-file-with-an-app`
+- `title` ← `roadmap:docs/ROADMAP.md#open-a-file-with-an-app`
+</details>
+
+---
 </details>
 
 ---
@@ -763,108 +1041,158 @@ Depends on the inter-provider payload design and the file-system provider.
 
 The command provider runs built-in launcher and system commands. Type the command name and press Enter.
 
-### Quit _implemented_
-
-Close Prospero.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Quit</b>: Close Prospero.</summary>
 
-Type `Quit` (or the shortcut `q`) and press Enter.
+Trigger the `Quit` result (or `q`).
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Registered in `src/providers/command_provider/command_provider.py`. Calls `sys.exit()`.
 </details>
-</details>
-
-### Shut down _implemented_
-
-Shut down the computer. On Windows this respects fast startup / hybrid shutdown; on Linux it uses `systemd`/`logind`.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>quit</i></summary>
 
-Type `Power: Shutdown` and press Enter.
+- `category` ← `roadmap:docs/ROADMAP.md#quit`
+- `dev` ← `src/providers/command_provider/_power.py:3`
+- `how` ← `src/providers/command_provider/_power.py:3`
+- `status` ← `src/providers/command_provider/_power.py:3`
+- `summary` ← `src/providers/command_provider/_power.py:3`
+- `title` ← `src/providers/command_provider/_power.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Shut down</b>: Shut down the computer.</summary>
+
+Trigger the `Power: Shutdown` result. On Windows this respects fast startup / hybrid shutdown; on Linux it uses `systemd`/`logind`.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Uses `shutdown_respect_hybrid` in `src/providers/command_provider/_shutdown.py`. On Windows it reads the `HiberbootEnabled` registry value to decide between a hybrid and a full shutdown (an earlier version was slow; that was fixed by improving how the shutdown is issued). On Linux it runs `systemctl poweroff`, falling back to `loginctl poweroff`.
 </details>
-</details>
-
-### Restart _implemented_
-
-Restart the computer.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>shut-down</i></summary>
 
-Type `Power: Restart` and press Enter.
+- `category` ← `roadmap:docs/ROADMAP.md#shut-down`
+- `dev` ← `src/providers/command_provider/_power.py:16`
+- `how` ← `src/providers/command_provider/_power.py:16`
+- `status` ← `src/providers/command_provider/_power.py:16`
+- `summary` ← `src/providers/command_provider/_power.py:16`
+- `title` ← `src/providers/command_provider/_power.py:16`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Restart</b>: Restart the computer.</summary>
+
+Trigger the `Power: Restart` result.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `shutdown /r /t 0` on Windows and `systemctl reboot` (or `loginctl reboot`) on Linux, via `src/providers/command_provider/_shutdown.py`.
 </details>
-</details>
-
-### Hibernate _implemented_
-
-Hibernate the computer.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>restart</i></summary>
 
-Type `Power: Hibernate` and press Enter.
+- `category` ← `roadmap:docs/ROADMAP.md#restart`
+- `dev` ← `src/providers/command_provider/_power.py:29`
+- `how` ← `src/providers/command_provider/_power.py:29`
+- `status` ← `src/providers/command_provider/_power.py:29`
+- `summary` ← `src/providers/command_provider/_power.py:29`
+- `title` ← `src/providers/command_provider/_power.py:29`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Hibernate</b>: Hibernate the computer.</summary>
+
+Trigger the `Power: Hibernate` result.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `shutdown /h` on Windows and `systemctl hibernate` on Linux. On Linux the machine must have a configured swap/resume device. A planned improvement is to hide this command when hibernation is disabled in Windows.
 </details>
-</details>
-
-### Sleep _implemented_
-
-Put the computer to sleep.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>hibernate</i></summary>
 
-Type `Power: Sleep` and press Enter.
+- `category` ← `roadmap:docs/ROADMAP.md#hibernate`
+- `dev` ← `src/providers/command_provider/_power.py:42`
+- `how` ← `src/providers/command_provider/_power.py:42`
+- `status` ← `src/providers/command_provider/_power.py:42`
+- `summary` ← `src/providers/command_provider/_power.py:42`
+- `title` ← `src/providers/command_provider/_power.py:42`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Sleep</b>: Put the computer to sleep.</summary>
+
+Trigger the `Power: Sleep` result.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `rundll32 powrprof.dll,SetSuspendState` on Windows and `systemctl suspend` on Linux, via `src/providers/command_provider/_shutdown.py`.
 </details>
-</details>
-
-### Lock _implemented_
-
-Lock the current user session.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>sleep</i></summary>
 
-Type `Power: Lock` and press Enter.
+- `category` ← `roadmap:docs/ROADMAP.md#sleep`
+- `dev` ← `src/providers/command_provider/_power.py:55`
+- `how` ← `src/providers/command_provider/_power.py:55`
+- `status` ← `src/providers/command_provider/_power.py:55`
+- `summary` ← `src/providers/command_provider/_power.py:55`
+- `title` ← `src/providers/command_provider/_power.py:55`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Lock</b>: Lock the current user session.</summary>
+
+Trigger the `Power: Lock` result.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Runs `rundll32 user32.dll,LockWorkStation` on Windows. On Linux it tries `loginctl lock-session`, then `xdg-screensaver lock`.
 </details>
-</details>
-
-### Check for updates _implemented_
-
-Check for and install a newer version.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>lock</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#lock`
+- `dev` ← `src/providers/command_provider/_power.py:68`
+- `how` ← `src/providers/command_provider/_power.py:68`
+- `status` ← `src/providers/command_provider/_power.py:68`
+- `summary` ← `src/providers/command_provider/_power.py:68`
+- `title` ← `src/providers/command_provider/_power.py:68`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Check for updates</b>: Check for and install a newer version.</summary>
 
 Type `Updater` and use the updater result to check for and download an update.
 
@@ -873,14 +1201,23 @@ Type `Updater` and use the updater result to check for and download an update.
 
 The command uses a custom result widget. The download and install logic is in `src/updater.py`.
 </details>
-</details>
-
-### Scheduled startup tasks _implemented_
-
-Add or remove Prospero from startup.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>check-for-updates</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#check-for-updates`
+- `dev` ← `src/updater.py:1`
+- `how` ← `src/updater.py:1`
+- `status` ← `src/updater.py:1`
+- `summary` ← `src/updater.py:1`
+- `title` ← `src/updater.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Scheduled startup tasks</b>: Add or remove Prospero from startup.</summary>
 
 Type `Add Prospero to Scheduled Tasks` or `Remove Prospero from Scheduled Tasks` and press Enter.
 
@@ -889,14 +1226,23 @@ Type `Add Prospero to Scheduled Tasks` or `Remove Prospero from Scheduled Tasks`
 
 Uses `src/platform_specific/windows/startup.py` on Windows and `src/platform_specific/linux/startup.py` (XDG autostart) on Linux. `src/platform_specific/startup.py` selects the one for the platform. Both pass `--hidden` so startup does not spawn a window.
 </details>
-</details>
-
-### Version _implemented_
-
-See the current version.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>scheduled-startup-tasks</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#scheduled-startup-tasks`
+- `dev` ← `src/platform_specific/startup.py:18`
+- `how` ← `src/platform_specific/startup.py:18`
+- `status` ← `src/platform_specific/startup.py:18`
+- `summary` ← `src/platform_specific/startup.py:18`
+- `title` ← `src/platform_specific/startup.py:18`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Version</b>: See the current version.</summary>
 
 Type `Version`; the result describes the running version.
 
@@ -905,30 +1251,23 @@ Type `Version`; the result describes the running version.
 
 Reads `VERSION` from `src/constants.py`.
 </details>
-</details>
-
-### Timed commands _planned_
-
-Run a command after a delay.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>version</i></summary>
 
-Planned. For example, `Shutdown in 5 minutes`.
+- `category` ← `roadmap:docs/ROADMAP.md#version`
+- `dev` ← `src/constants.py:1`
+- `how` ← `src/constants.py:1`
+- `status` ← `src/constants.py:1`
+- `summary` ← `src/constants.py:1`
+- `title` ← `src/constants.py:1`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
-
-Would add a time parser to the command provider.
-</details>
-</details>
-
-### Goodbye message on shutdown _planned_
-
-Show a short message when a shutdown command runs.
-
-<details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>Goodbye message on shutdown</b>: Show a short message when a shutdown command runs.</summary>
 
 Planned.
 
@@ -937,14 +1276,23 @@ Planned.
 
 A small UI addition around the shutdown command.
 </details>
-</details>
-
-### Logout _planned_
-
-Log the user out.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>goodbye-message-on-shutdown</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#goodbye-message-on-shutdown`
+- `dev` ← `src/providers/command_provider/_power.py:81`
+- `how` ← `src/providers/command_provider/_power.py:81`
+- `status` ← `src/providers/command_provider/_power.py:81`
+- `summary` ← `src/providers/command_provider/_power.py:81`
+- `title` ← `src/providers/command_provider/_power.py:81`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Logout</b>: Log the user out.</summary>
 
 Planned; not implemented.
 
@@ -953,14 +1301,23 @@ Planned; not implemented.
 
 Would be another power option in the command provider.
 </details>
-</details>
-
-### Custom commands _planned_
-
-Add your own shell commands as results.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>logout</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#logout`
+- `dev` ← `src/providers/command_provider/_power.py:94`
+- `how` ← `src/providers/command_provider/_power.py:94`
+- `status` ← `src/providers/command_provider/_power.py:94`
+- `summary` ← `src/providers/command_provider/_power.py:94`
+- `title` ← `src/providers/command_provider/_power.py:94`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Custom commands</b>: Add your own shell commands as results.</summary>
 
 Planned. You would define commands in the config and they would show up as results.
 
@@ -969,14 +1326,23 @@ Planned. You would define commands in the config and they would show up as resul
 
 Would extend the command registry with user-provided entries.
 </details>
-</details>
-
-### Window commands _planned_
-
-Control open windows from the launcher.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-commands</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-commands`
+- `dev` ← `src/providers/command_provider/command_provider.py:1`
+- `how` ← `src/providers/command_provider/command_provider.py:1`
+- `status` ← `src/providers/command_provider/command_provider.py:1`
+- `summary` ← `src/providers/command_provider/command_provider.py:1`
+- `title` ← `src/providers/command_provider/command_provider.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Window commands</b>: Control open windows from the launcher.</summary>
 
 Planned commands like `Raise <Window>`, `Quit <Window>`, `Minimize <Window>`, `Maximize <Window>`, and `Restart <Window>`.
 
@@ -985,18 +1351,27 @@ Planned commands like `Raise <Window>`, `Quit <Window>`, `Minimize <Window>`, `M
 
 Needs a Windows window-enumeration helper and a new command source.
 </details>
+
+<details>
+<summary>Sources: <i>window-commands</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#window-commands`
+- `dev` ← `src/providers/command_provider/command_provider.py:14`
+- `how` ← `src/providers/command_provider/command_provider.py:14`
+- `status` ← `src/providers/command_provider/command_provider.py:14`
+- `summary` ← `src/providers/command_provider/command_provider.py:14`
+- `title` ← `src/providers/command_provider/command_provider.py:14`
+</details>
+
+---
 </details>
 
 ---
 
 ## Appearance & Themes
 
-### System / Dark / Light mode _implemented_
-
-Choose how Prospero looks, or follow the system.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>System / Dark / Light mode</b>: Choose how Prospero looks, or follow the system.</summary>
 
 Set `appearance.theme_mode` to `System`, `Dark`, or `Light` in the config. `System` follows the desktop light/dark setting (on Windows and Linux) and switches automatically.
 
@@ -1005,46 +1380,73 @@ Set `appearance.theme_mode` to `System`, `Dark`, or `Light` in the config. `Syst
 
 Defined in `src/configs/categories/appearance_category.py`. Theme changes are applied by `src/theme/_theme.py`, which reads the system preference from `QApplication.styleHints().colorScheme()` and listens to `colorSchemeChanged`.
 </details>
-</details>
-
-### Custom themes _implemented_
-
-Use your own theme files.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>system-dark-light-mode</i></summary>
 
-Set `appearance.dark_theme` and `appearance.light_theme` to your theme files, or pass `--theme`, `--dark-theme`, and `--light-theme` on the command line. Themes are TOML files describing colors, fonts, and corner radius for the main window, query bar, results area, and result rows.
+- `category` ← `roadmap:docs/ROADMAP.md#system-dark-light-mode`
+- `dev` ← `src/theme/_theme.py:1`
+- `how` ← `src/theme/_theme.py:1`
+- `status` ← `src/theme/_theme.py:1`
+- `summary` ← `src/theme/_theme.py:1`
+- `title` ← `src/theme/_theme.py:1`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>📝 <b>Custom themes</b>: Use your own theme files.</summary>
 
-`src/theme/_theme.py` models a theme with `BaseWidget` sections (`main_window`, `query_bar`, `results_area`, `result`), each with background color, font, and corner radius. Invalid theme files fall back to the built-in default.
-</details>
-</details>
-
-### Global color calculator _planned_
-
-One shared color system used by both the theme and the planned color provider.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned behind the scenes; it would let themes and color tools agree on color math.
+Planned. The intended design is to set `appearance.dark_theme` and `appearance.light_theme` to theme files (or pass `--theme` / `--dark-theme` / `--light-theme`). Themes would be TOML files describing colors, fonts, and corner radius for the main window, query bar, results area, and result rows.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-A `src/color_calculator/` module exists as a starting point using the `coloraide` library.
+`src/theme/_theme.py` already contains theme models and loading/fallback logic for TOML theme files, but the feature is not considered complete yet.
 </details>
-</details>
-
-### Animated theme change _planned_
-
-Smoothly animate a switch between themes.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-themes</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-themes`
+- `dev` ← `src/theme/_theme.py:14`
+- `how` ← `src/theme/_theme.py:14`
+- `status` ← `src/theme/_theme.py:14`
+- `summary` ← `src/theme/_theme.py:14`
+- `title` ← `src/theme/_theme.py:14`
+</details>
+
+---
+</details>
+
+<details>
+<summary>🚧 <b>Global color calculator</b>: One shared color system used by both the theme and the planned color provider.</summary>
+
+In development. The color backend exists and is usable internally, but it is not yet exposed as a complete user-facing color workflow.
+
+<details>
+<summary><b>Developer notes</b></summary>
+
+`src/color_calculator/` provides a ColorAide-based `Color` type, named-color loading, and settings (`apply_settings()`). It is Qt-free except for a lazy `Color.to_qcolor()`.
+</details>
+
+<details>
+<summary>Sources: <i>global-color-calculator</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#global-color-calculator`
+- `dev` ← `src/color_calculator/__init__.py:11`
+- `how` ← `src/color_calculator/__init__.py:11`
+- `status` ← `src/color_calculator/__init__.py:11`
+- `summary` ← `src/color_calculator/__init__.py:11`
+- `title` ← `src/color_calculator/__init__.py:11`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Animated theme change</b>: Smoothly animate a switch between themes.</summary>
 
 Planned. The idea is a circular reveal when the theme changes.
 
@@ -1053,14 +1455,23 @@ Planned. The idea is a circular reveal when the theme changes.
 
 Designed in the project notes as a `ThemeMixin` that captures the old and new themes and reveals one over the other with an expanding circle.
 </details>
-</details>
-
-### Font customization _planned_
-
-Set fonts separately for the query box, results, and descriptions, all inheriting from a base font.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>animated-theme-change</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#animated-theme-change`
+- `dev` ← `src/theme/_theme.py:40`
+- `how` ← `src/theme/_theme.py:40`
+- `status` ← `src/theme/_theme.py:40`
+- `summary` ← `src/theme/_theme.py:40`
+- `title` ← `src/theme/_theme.py:40`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Font customization</b>: Set fonts separately for the query box, results, and descriptions, all inheriting from a base font.</summary>
 
 Planned through the settings window.
 
@@ -1069,34 +1480,54 @@ Planned through the settings window.
 
 The theme model already has font config per region; the missing part is exposing it in the settings UI.
 </details>
-</details>
-
-### Window shadow _planned_
-
-Add a drop shadow around the window.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>font-customization</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#font-customization`
+- `dev` ← `src/theme/_theme.py:27`
+- `how` ← `src/theme/_theme.py:27`
+- `status` ← `src/theme/_theme.py:27`
+- `summary` ← `src/theme/_theme.py:27`
+- `title` ← `src/theme/_theme.py:27`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Window shadow</b>: Add a drop shadow around the window.</summary>
 
 Planned.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-A UI polish task in the main window.
+It's hard _or not possible by me_ to draw a shadow to the window with trunslucent-to-mouse-inputs with PySide.
+Current plan is to place another window underneath the main window solely for the shadow.
+Or try with the use of OS specific APIs.
 </details>
+
+<details>
+<summary>Sources: <i>window-shadow</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#window-shadow`
+- `dev` ← `src/ui/main_window.py:96`
+- `how` ← `src/ui/main_window.py:96`
+- `status` ← `src/ui/main_window.py:96`
+- `summary` ← `src/ui/main_window.py:96`
+- `title` ← `src/ui/main_window.py:96`
+</details>
+
+---
 </details>
 
 ---
 
 ## Configuration & Settings
 
-### TOML config file _implemented_
-
-All settings live in one readable file.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>TOML config file</b>: All settings live in one readable file.</summary>
 
 Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows and `~/.config/Prospero/Prospero.toml` on Linux, and created with defaults on first run. Pass `--config <path>` to use a different file.
 
@@ -1105,14 +1536,23 @@ Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows
 
 `src/configs/_configs.py` defines the `Configs` model using `pydantic` and `pydantic-settings`, with a TOML source and `tomli-w` for writing. A singleton `CONFIGS` is created at import.
 </details>
-</details>
-
-### Per-feature config files _implemented_
-
-Some features keep a small config file of their own next to the main `Prospero.toml`.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>toml-config-file</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#toml-config-file`
+- `dev` ← `src/configs/_configs.py:1`
+- `how` ← `src/configs/_configs.py:1`
+- `status` ← `src/configs/_configs.py:1`
+- `summary` ← `src/configs/_configs.py:1`
+- `title` ← `src/configs/_configs.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Per-feature config files</b>: Some features keep a small config file of their own next to the main `Prospero.toml`.</summary>
 
 Feature configs live in the same config directory (`~/.config/Prospero` on Linux, `%USERPROFILE%\.config\Prospero` on Windows). Prospero creates each file with defaults the first time the feature runs and never overwrites your edits. They are plain JSON today. See [Recent files](#recent-files-implemented) for `recent_fetch_methods.json`.
 
@@ -1121,14 +1561,23 @@ Feature configs live in the same config directory (`~/.config/Prospero` on Linux
 
 `src/configs/individual_configs.py` provides `register_config_file(name, default)`. It creates the file atomically through `platform_specific.paths.write_text_atomic` (including parent directories), rejects names that would escape the config directory, and returns the absolute `Path`. Registering the same name twice raises `ValueError`, so register once at module import and use `get_config_file(name)` for lookups elsewhere.
 </details>
-</details>
-
-### Config auto-reload _implemented_
-
-The app notices when the config file changes.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>per-feature-config-files</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#per-feature-config-files`
+- `dev` ← `src/configs/individual_configs.py:14`
+- `how` ← `src/configs/individual_configs.py:14`
+- `status` ← `src/configs/individual_configs.py:14`
+- `summary` ← `src/configs/individual_configs.py:14`
+- `title` ← `src/configs/individual_configs.py:14`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Config auto-reload</b>: The app notices when the config file changes.</summary>
 
 Edit the config file and save it; Prospero picks up the change without restarting.
 
@@ -1137,30 +1586,48 @@ Edit the config file and save it; Prospero picks up the change without restartin
 
 Config values are observable (`src/config_models/_config_value.py`). The settings layer subscribes to changes and broadcasts a `ChangeEvent` to the UI.
 </details>
-</details>
-
-### Maximum results _implemented_
-
-Control how many results a provider returns.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>config-auto-reload</i></summary>
 
-Set `general.results_box.maximum_results` (default `5`).
+- `category` ← `roadmap:docs/ROADMAP.md#config-auto-reload`
+- `dev` ← `src/config_models/_config_value.py:5`
+- `how` ← `src/config_models/_config_value.py:5`
+- `status` ← `src/config_models/_config_value.py:5`
+- `summary` ← `src/config_models/_config_value.py:5`
+- `title` ← `src/config_models/_config_value.py:5`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Maximum results</b>: Control how many results a provider returns.</summary>
+
+Planned. The config field `general.results_box.maximum_results` exists (default `5`), but the limit is not wired into provider result handling yet.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Defined in `src/configs/categories/general_category.py`.
+Config field is defined in `src/configs/categories/general_category.py`; result limiting still needs to be applied where providers/results are collected.
 </details>
-</details>
-
-### Window position and size _implemented_
-
-Remember where the window opens and how big it is, using relative or absolute values.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>maximum-results</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#maximum-results`
+- `dev` ← `src/configs/categories/general_category.py:1`
+- `how` ← `src/configs/categories/general_category.py:1`
+- `status` ← `src/configs/categories/general_category.py:1`
+- `summary` ← `src/configs/categories/general_category.py:1`
+- `title` ← `src/configs/categories/general_category.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Window position and size</b>: Remember where the window opens and how big it is, using relative or absolute values.</summary>
 
 Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of `relative` or `absolute`, a "remember" option for position, and separate values for relative (percentage) and absolute (pixel) modes.
 
@@ -1169,14 +1636,23 @@ Set `window_geometry.position` and `window_geometry.size`. Each has a `type` of 
 
 Defined in `src/configs/categories/window_geometry_category.py`, which can convert between relative and absolute coordinates.
 </details>
-</details>
-
-### Every config as a command-line argument _implemented_
-
-Any setting can be given on the command line.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>window-position-and-size</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#window-position-and-size`
+- `dev` ← `src/configs/categories/window_geometry_category.py:1`
+- `how` ← `src/configs/categories/window_geometry_category.py:1`
+- `status` ← `src/configs/categories/window_geometry_category.py:1`
+- `summary` ← `src/configs/categories/window_geometry_category.py:1`
+- `title` ← `src/configs/categories/window_geometry_category.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Every config as a command-line argument</b>: Any setting can be given on the command line.</summary>
 
 For example, `--general.results_box.maximum_results 10`. The config parser accepts dotted setting names.
 
@@ -1185,14 +1661,23 @@ For example, `--general.results_box.maximum_results 10`. The config parser accep
 
 Enabled by `cli_parse_args` on the settings model, with unknown arguments ignored so the app's own parser still works.
 </details>
-</details>
-
-### Settings window _in progress_
-
-A proper window for editing settings instead of the file.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>every-config-as-a-command-line-argument</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#every-config-as-a-command-line-argument`
+- `dev` ← `src/arg_parser.py:1`
+- `how` ← `src/arg_parser.py:1`
+- `status` ← `src/arg_parser.py:1`
+- `summary` ← `src/arg_parser.py:1`
+- `title` ← `src/arg_parser.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Settings window</b>: A proper window for editing settings instead of the file.</summary>
 
 Not released yet. The design is a foldable category tree on the left and the active settings on the right, with live preview.
 
@@ -1201,14 +1686,22 @@ Not released yet. The design is a foldable category tree on the left and the act
 
 Work lives on the `settings-implementation` branch. Settings widgets come in categories and value types (checkbox, combo box, line edit, spin box, color edit, file and folder pickers), and can depend on or inherit from other settings.
 </details>
-</details>
-
-### Config inheritance and dependencies _planned_
-
-Let settings inherit values and show or hide based on other settings.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>settings-window</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#settings-window`
+- `dev` ← `roadmap:docs/ROADMAP.md#settings-window`
+- `how` ← `roadmap:docs/ROADMAP.md#settings-window`
+- `summary` ← `roadmap:docs/ROADMAP.md#settings-window`
+- `title` ← `roadmap:docs/ROADMAP.md#settings-window`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Config inheritance and dependencies</b>: Let settings inherit values and show or hide based on other settings.</summary>
 
 Planned as part of the settings window.
 
@@ -1217,98 +1710,77 @@ Planned as part of the settings window.
 
 The config UI metadata already supports a `show` condition and `changed` hooks. Deeper inheritance and dependency rules are still open questions.
 </details>
-</details>
-
-### Multiple config formats _planned_
-
-Read the config from JSON or YAML as well as TOML.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>config-inheritance-and-dependencies</i></summary>
 
-Planned. Prospero would look for TOML first, then JSON, then YAML.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Would add more `pydantic-settings` sources.
+- `category` ← `roadmap:docs/ROADMAP.md#config-inheritance-and-dependencies`
+- `dev` ← `src/configs/_ui_info.py:1`
+- `how` ← `src/configs/_ui_info.py:1`
+- `status` ← `src/configs/_ui_info.py:1`
+- `summary` ← `src/configs/_ui_info.py:1`
+- `title` ← `src/configs/_ui_info.py:1`
 </details>
+
+---
 </details>
 
 ---
 
 ## Window & UI
 
-### Frameless, always-on-top window _implemented_
-
-The window has no title bar and stays above other windows.
-
 <details>
-<summary><b>How to use</b></summary>
-
-It looks and behaves this way automatically. `Esc` closes it; dragging the background moves it.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Uses `FramelessWindowHint`, `WindowStaysOnTopHint`, and a translucent background in `src/ui/main_window.py`.
-</details>
-</details>
-
-### Rounded corners _implemented_
-
-The window has smooth rounded corners.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Automatic.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Handled by a corner mask overlay (`src/ui/_corner_mas_overlay.py`).
-</details>
-</details>
-
-### Open and close animation _implemented_
-
-The window grows in and shrinks out with easing.
-
-<details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Open and close animation</b>: The window grows in and shrinks out with easing.</summary>
 
 Automatic when you open or close it.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Width and height animations in `MainWindow`, plus an animated results layout (`src/shared_ui_elements/custom_vbox_layout.py`).
+Width and height animations in `MainWindow`, plus an animated results layout (`src/shared_ui_elements/custom_vbox_layout.py`). Vertical-direction animation is a possible future extension.
 </details>
-</details>
-
-### Focused-result bar _implemented_
-
-A small bar marks the currently selected result.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>open-and-close-animation</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#open-and-close-animation`
+- `dev` ← `src/ui/main_window.py:31`
+- `how` ← `src/ui/main_window.py:31`
+- `status` ← `src/ui/main_window.py:31`
+- `summary` ← `src/ui/main_window.py:31`
+- `title` ← `src/ui/main_window.py:31`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Focused-result bar</b>: A small vertical bar marks the currently selected result.</summary>
 
 It follows the selected row as you move up and down.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`src/ui/_focused_result_bar.py`, positioned by the main window.
+`src/ui/_focused_result_bar.py`, positioned by the main window. A more animated line in front of the selected result is a possible future polish.
 </details>
-</details>
-
-### Scroll to the focused result _implemented_
-
-The list scrolls so the selected result is always visible.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>focused-result-bar</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#focused-result-bar`
+- `dev` ← `src/ui/_focused_result_bar.py:1`
+- `how` ← `src/ui/_focused_result_bar.py:1`
+- `status` ← `src/ui/_focused_result_bar.py:1`
+- `summary` ← `src/ui/_focused_result_bar.py:1`
+- `title` ← `src/ui/_focused_result_bar.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Scroll to the focused result</b>: The list scrolls so the selected result is always visible.</summary>
 
 Automatic when you navigate with the arrow keys.
 
@@ -1317,142 +1789,73 @@ Automatic when you navigate with the arrow keys.
 
 `_scroll_results_if_needed()` in `src/ui/main_window.py` animates the scrollbar.
 </details>
-</details>
-
-### Remember window position _implemented_
-
-Reopen the window where you last put it.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>scroll-to-the-focused-result</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#scroll-to-the-focused-result`
+- `dev` ← `src/ui/main_window.py:44`
+- `how` ← `src/ui/main_window.py:44`
+- `status` ← `src/ui/main_window.py:44`
+- `summary` ← `src/ui/main_window.py:44`
+- `title` ← `src/ui/main_window.py:44`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Remember window position</b>: Reopen the window where you last put it.</summary>
 
 Enable "remember" in `window_geometry.position`.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-The position config is updated on drag and saved.
+The position config is updated on drag and saved. Smooth animation when the configured position changes is a possible future extension.
 </details>
-</details>
-
-### Suggestions and autofill _planned_
-
-Show a hint in the query box and complete it with a key.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>remember-window-position</i></summary>
 
-Planned. A result would be able to suggest text (shown faintly in the query box) that `Tab` would accept.
+- `category` ← `roadmap:docs/ROADMAP.md#remember-window-position`
+- `dev` ← `src/ui/main_window.py:57`
+- `how` ← `src/ui/main_window.py:57`
+- `status` ← `src/ui/main_window.py:57`
+- `summary` ← `src/ui/main_window.py:57`
+- `title` ← `src/ui/main_window.py:57`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>👀 <b>Suggestions and autofill</b>: Show a suggested completion in the query box for the focused result.</summary>
 
-The query box already renders a suggestion suffix, and results already have a `suggestion_request` field. The remaining work is wiring the autofill key.
-</details>
-</details>
-
-### Result details on demand _planned_
-
-Let a result reveal extra information such as its score.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned.
+When a focused result provides a suggestion, the query box renders the remaining suffix as faint text. This is currently under review because the use case is still unclear and accepting the suggestion with a key (for example `Tab`) is not wired up yet.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Would extend the result widget to expand and show more fields.
+`QueryBox.set_suggestion()` / `_update_suggestion()` in `src/ui/_query_box/query_box.py` render the suffix. `MainWindow` passes `result.attributes.suggestion_request` to the query box. Results can set `suggestion_request`; missing piece is an explicit accept/autofill keybinding.
 </details>
-</details>
-
-### Moving line on the focused result _planned_
-
-Draw an animated line in front of the selected result.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>suggestions-and-autofill</i></summary>
 
-Planned; the current focus bar is a simpler version.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-A UI animation task related to the focus bar.
-</details>
-</details>
-
-### Scroll long names and descriptions _planned_
-
-Scroll text that is wider than the window.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned for long app names and descriptions.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-A `ScrollingLabel` widget is designed on a development branch; it scrolls text back and forth when it overflows.
-</details>
+- `category` ← `roadmap:docs/ROADMAP.md#suggestions-and-autofill`
+- `dev` ← `src/ui/_query_box/query_box.py:14`
+- `how` ← `src/ui/_query_box/query_box.py:14`
+- `status` ← `src/ui/_query_box/query_box.py:14`
+- `summary` ← `src/ui/_query_box/query_box.py:14`
+- `title` ← `src/ui/_query_box/query_box.py:14`
 </details>
 
-### Animated window position change _planned_
-
-Move the window smoothly when its configured position changes.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-A UI animation task in the main window.
-</details>
+---
 </details>
 
-### Vertical open/close animation _planned_
-
-Support animating in a vertical direction as well as horizontal.
-
 <details>
-<summary><b>How to use</b></summary>
-
-Planned.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-An extension of the current size animations.
-</details>
-</details>
-
-### Focus polling _planned_
-
-Make sure the window stays focused while it is open.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned. The window would check once a second and refocus itself (or close) if it lost focus.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Would add a timer and a Win32 focus check in the main window.
-</details>
-</details>
-
-### Changelog after update _planned_
-
-Show what changed after an automatic update.
-
-<details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>Changelog after update</b>: Show what changed after an automatic update.</summary>
 
 Planned. On first launch after an update, the changelog would be shown.
 
@@ -1461,104 +1864,73 @@ Planned. On first launch after an update, the changelog would be shown.
 
 Would use the release body already returned by the updater.
 </details>
+
+<details>
+<summary>Sources: <i>changelog-after-update</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#changelog-after-update`
+- `dev` ← `src/updater.py:29`
+- `how` ← `src/updater.py:29`
+- `status` ← `src/updater.py:29`
+- `summary` ← `src/updater.py:29`
+- `title` ← `src/updater.py:29`
+</details>
+
+---
 </details>
 
 ---
 
 ## Query Box
 
-### Customizable placeholder _implemented_
-
-Show live information in the empty query box.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Customizable placeholder</b>: Show live information in the empty query box using placeholder tokens.</summary>
 
-The placeholder supports tokens wrapped in braces. A few examples:
+The query box can show a placeholder when the query is empty. The placeholder is a format string with tokens wrapped in braces, for example:
 
 ```
-{time:{HH}:{mm}:{ss}}
+{time:{h}:{mm}:{ss} {A}}
+{time: {d}.{month}.{YYYY}} {time:{h}:{mm}:{ss} {A}}
 {app.name} v{app.version}
-{system.cpu_usage}
+CPU {system.cpu_usage} | RAM {system.memory_usage}
 ```
 
-<details>
-<summary><b>Developer notes</b></summary>
+Token forms:
+- `{token}` — insert a token value.
+- `{token:arg}` — pass an argument to the token (used by some tokens).
+- `{token:{inner}:{inner2}}` — nested formatting (common for time).
 
-Implemented in `src/ui/_query_box/_placeholder_formatter.py`. Tokens are registered through `src/query_placeholder_tokens.py` and can have an update interval, a fallback placeholder, and optional arguments.
-</details>
-</details>
+Available tokens:
+- **Date/time:** `{time:...}` (formatted time, supports nested tokens like `{h}`, `{mm}`, `{ss}`, `{A}`, `{d}`, `{month}`, `{YYYY}`), `{YYYY}`, `{YY}`, `{M}`, `{MM}`, `{MMM}`, `{MMMM}`, `{month}`, `{D}`, `{DD}`, `{DDD}`, `{DDDD}`, `{d}`, `{dd}`, `{ddd}`, `{dddd}`, `{H}`, `{HH}`, `{h}`, `{hh}`, `{m}`, `{mm}`, `{s}`, `{ss}`, `{S}`, `{SSS}`, `{A}`, `{a}`, `{W}`, `{WW}`. Using `{SSS}` switches refresh to millisecond updates.
+- **App info:** `{app.name}`, `{app.version}`, `{app.pid}`, `{app.uptime}`, `{v.major}`, `{v.minor}`, `{v.micro}`, `{v.patch}`.
+- **System info:** `{system.os}`, `{system.arch}`, `{system.hostname}`, `{system.cpu_usage}`, `{system.memory_usage}`, `{system.battery}`, `{system.uptime}`, `{system.network_status}`.
+- **Formatting/unit helpers:** `{size}`, `{d}` (duration), `{ff}`, `{f%}`, `{fcf}`, `{lower}`, `{upper}`, `{title}`.
+- **Provider tokens:** providers can register their own tokens (for example `{provider.calc.result}`, `{provider.calc.last_result}`).
 
-### Time and date tokens _implemented_
-
-Insert the current time and date.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Tokens such as `{YYYY}`, `{MM}`, `{DD}`, `{HH}`, `{mm}`, `{ss}`, `{SSS}`, `{dddd}` give date and time parts.
+Current limitation: the placeholder format is currently set in code (`src/ui/_query_box/query_box.py`), not by a user config setting yet. Binding the format to config is planned.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Built-in unit tokens in the placeholder formatter. Using `{SSS}` switches the refresh rate to every millisecond.
+Implemented in `src/ui/_query_box/_placeholder_formatter.py`. Tokens are registered through `src/query_placeholder_tokens.py` via `register_query_placeholder_token()`. Each token can define update interval, fallback, and optional argument handling. `QueryBox` owns a `PlaceholderFormatter` and repaints when `updated` fires.
 </details>
-</details>
-
-### App info tokens _implemented_
-
-Show information about Prospero itself.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>customizable-placeholder</i></summary>
 
-`{app.name}`, `{app.version}`, `{app.pid}`, `{app.uptime}`, and version parts like `{v.major}`.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Registered in the placeholder formatter from the app constants.
-</details>
-</details>
-
-### System info tokens _implemented_
-
-Show information about your computer.
-
-<details>
-<summary><b>How to use</b></summary>
-
-`{system.os}`, `{system.arch}`, `{system.hostname}`, `{system.cpu_usage}`, `{system.memory_usage}`, `{system.battery}`, `{system.uptime}`, and `{system.network_status}`.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Uses `psutil` and platform calls inside the placeholder formatter.
-</details>
+- `category` ← `roadmap:docs/ROADMAP.md#customizable-placeholder`
+- `dev` ← `src/ui/_query_box/_placeholder_formatter.py:1`
+- `how` ← `src/ui/_query_box/_placeholder_formatter.py:1`
+- `status` ← `src/ui/_query_box/_placeholder_formatter.py:1`
+- `summary` ← `src/ui/_query_box/_placeholder_formatter.py:1`
+- `title` ← `src/ui/_query_box/_placeholder_formatter.py:1`
 </details>
 
-### Unit tokens _implemented_
-
-Format values as sizes, durations, and fractions.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Tokens such as `{size}` (human-readable size), `{d}` (duration), `{ff}`, `{f%}`, and `{fcf}` (fractions), and text helpers like `{lower}`, `{upper}`, `{title}`.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Defined as unit tokens in the placeholder formatter, applied to the preceding token or metric.
-</details>
+---
 </details>
 
-### Loading animation _implemented_
-
-The query box shows an animated line while providers are working.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Loading animation</b>: The query box shows an animated line while providers are working.</summary>
 
 Automatic. It appears while results are loading and disappears when they are ready.
 
@@ -1567,14 +1939,23 @@ Automatic. It appears while results are loading and disappears when they are rea
 
 `src/ui/_query_box/query_box.py` draws a tapered arc along the bottom edge, synced to the screen refresh rate (capped at 120 fps).
 </details>
-</details>
-
-### Result count token _implemented_
-
-Insert the number of current results.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>loading-animation</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#loading-animation`
+- `dev` ← `src/ui/_query_box/query_box.py:1`
+- `how` ← `src/ui/_query_box/query_box.py:1`
+- `status` ← `src/ui/_query_box/query_box.py:1`
+- `summary` ← `src/ui/_query_box/query_box.py:1`
+- `title` ← `src/ui/_query_box/query_box.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Result count token</b>: Insert the number of current results.</summary>
 
 Use `{app.result_count}` in the placeholder.
 
@@ -1583,14 +1964,23 @@ Use `{app.result_count}` in the placeholder.
 
 Registered by the main window and updated whenever results change.
 </details>
-</details>
-
-### Provider count token _planned_
-
-Insert the number of providers that returned results.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>result-count-token</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#result-count-token`
+- `dev` ← `src/ui/main_window.py:70`
+- `how` ← `src/ui/main_window.py:70`
+- `status` ← `src/ui/main_window.py:70`
+- `summary` ← `src/ui/main_window.py:70`
+- `title` ← `src/ui/main_window.py:70`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Provider count token</b>: Insert the number of providers that returned results.</summary>
 
 Planned.
 
@@ -1599,30 +1989,23 @@ Planned.
 
 Would be a sibling of `app.result_count`.
 </details>
-</details>
-
-### Query length token _planned_
-
-Insert the length of the current query.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>provider-count-token</i></summary>
 
-Planned.
+- `category` ← `roadmap:docs/ROADMAP.md#provider-count-token`
+- `dev` ← `src/ui/main_window.py:83`
+- `how` ← `src/ui/main_window.py:83`
+- `status` ← `src/ui/main_window.py:83`
+- `summary` ← `src/ui/main_window.py:83`
+- `title` ← `src/ui/main_window.py:83`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
-
-Would register another placeholder token.
-</details>
-</details>
-
-### Custom shell tokens _planned_
-
-Fetch a token's value by running a shell command.
-
-<details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>Custom shell tokens</b>: Fetch a token's value by running a shell command.</summary>
 
 Planned. A token could run a command and show its output.
 
@@ -1631,14 +2014,23 @@ Planned. A token could run a command and show its output.
 
 Would extend the token registration API.
 </details>
-</details>
-
-### Query presets _planned_
-
-Save and reuse favourite queries.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-shell-tokens</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-shell-tokens`
+- `dev` ← `src/query_placeholder_tokens.py:19`
+- `how` ← `src/query_placeholder_tokens.py:19`
+- `status` ← `src/query_placeholder_tokens.py:19`
+- `summary` ← `src/query_placeholder_tokens.py:19`
+- `title` ← `src/query_placeholder_tokens.py:19`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Query presets</b>: Save and reuse favourite queries.</summary>
 
 Planned.
 
@@ -1647,118 +2039,161 @@ Planned.
 
 Not designed in detail yet.
 </details>
-</details>
-
-### Bind placeholder to config _planned_
-
-Control the placeholder from the settings file.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>query-presets</i></summary>
 
-Planned. The format string would be a normal setting, and the query box would stop refreshing when part of it is not in use.
+- `category` ← `roadmap:docs/ROADMAP.md#query-presets`
+- `dev` ← `roadmap:docs/ROADMAP.md#query-presets`
+- `how` ← `roadmap:docs/ROADMAP.md#query-presets`
+- `summary` ← `roadmap:docs/ROADMAP.md#query-presets`
+- `title` ← `roadmap:docs/ROADMAP.md#query-presets`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Provider-defined placeholder tokens</b>: Providers can register their own tokens for the query-box placeholder.</summary>
+
+Tokens are registered by name and can be used in the placeholder format as `{token.name}`. For example, the calculator provider registers `{provider.calc.result}` and `{provider.calc.last_result}`.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-Part of the customizable-placeholder work; needs the settings binding and the `updated` signal to fire only for tokens in use.
+`register_query_placeholder_token()` / `unregister_query_placeholder_token()` in `src/query_placeholder_tokens.py` back the token registry. `PlaceholderFormatter` reads registered tokens and updates when hooks fire.
 </details>
+
+<details>
+<summary>Sources: <i>provider-defined-placeholder-tokens</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#provider-defined-placeholder-tokens`
+- `dev` ← `src/query_placeholder_tokens.py:6`
+- `how` ← `src/query_placeholder_tokens.py:6`
+- `status` ← `src/query_placeholder_tokens.py:6`
+- `summary` ← `src/query_placeholder_tokens.py:6`
+- `title` ← `src/query_placeholder_tokens.py:6`
+</details>
+
+---
 </details>
 
 ---
 
 ## Icons
 
-### Icon loading _implemented_
-
-Results show real icons loaded from the platform.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Icon loading</b>: Results show real icons loaded through a platform-aware icon system.</summary>
 
-Automatic for app results.
+Icons are loaded automatically for results that provide an `IconLoadMethod`. How loading works depends on platform and method:
+
+- **Windows** (`src/platform_specific/windows/icons.py`): uses Win32 shell APIs (`SHGetFileInfoW`) to fetch file icons as `QImage` (thread-safe). Supports real file icons, generic type icons, and packaged/UWP app icons via App User Model ID.
+- **Linux** (`src/platform_specific/linux/icons.py`): resolves icon names through `QIcon.fromTheme()` (freedesktop icon theme lookup) and can load icon/image files from a path. The app provider resolves `.desktop` `Icon=` names to usable icon sources.
+- **Common methods** (`src/data_objects.py` `LoadMethod` / `IconLoadMethod`): `win32api`, `win32api_generic`, `win32api_windows_app`, `load_file`, `linux_find`, `q_file_icon_provider`, `from_q_mime_type`, `default`, `loading`. Results pass an `IconLoadMethod` (with optional file path / app id / icon name); the UI/icon widget handles loading state and fallback.
+
+This is automatic for built-in app results and recent-file results (recent files use MIME-type icon lookup when possible).
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`src/helpers/_fetch_icon.py` is a facade that picks the platform implementation. On Windows (`_fetch_icon_win.py`) icons come from the shell APIs, both from files and from packaged apps. On Linux (`_fetch_icon_unix.py`) the app provider already resolved the freedesktop icon name to a file, so it just loads the image. Different load methods are described by `IconLoadMethod` in `src/data_objects.py`.
+`src/platform_specific/icons.py` is the facade that selects the platform implementation. `IconLoadMethod` is a lightweight cached descriptor in `src/data_objects.py`. `src/shared_ui_elements/icon.py` renders icon state (loading/default/loaded) and caching.
 </details>
-</details>
-
-### Loading spinner and default icon _implemented_
-
-Show a spinner while an icon loads and a default icon if it fails.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>icon-loading</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#icon-loading`
+- `dev` ← `src/platform_specific/icons.py:3`
+- `how` ← `src/platform_specific/icons.py:3`
+- `status` ← `src/platform_specific/icons.py:3`
+- `summary` ← `src/platform_specific/icons.py:3`
+- `title` ← `src/platform_specific/icons.py:3`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Loading spinner and default icon</b>: Show a spinner while an icon loads and a default icon if it fails.</summary>
 
 Automatic.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`src/shared_ui_elements/icon.py` manages the icon state (default, loading, loaded) and animates the spinner.
+`src/shared_ui_elements/icon.py` manages the icon state (default, loading, loaded) and animates the spinner. A zoom/load-change animation is a possible future polish.
 </details>
-</details>
-
-### Icon caching _implemented_
-
-Loaded icons are cached and reused.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>loading-spinner-and-default-icon</i></summary>
 
-Automatic; icons load faster the second time.
+- `category` ← `roadmap:docs/ROADMAP.md#loading-spinner-and-default-icon`
+- `dev` ← `src/shared_ui_elements/icon.py:1`
+- `how` ← `src/shared_ui_elements/icon.py:1`
+- `status` ← `src/shared_ui_elements/icon.py:1`
+- `summary` ← `src/shared_ui_elements/icon.py:1`
+- `title` ← `src/shared_ui_elements/icon.py:1`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Icon caching</b>: Loaded icons are cached and reused.</summary>
+
+Icons load faster the second time. Each cached icon will expire in 10 minutes. Refetches if expired.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 The icon widget keeps a cache with a timeout.
 </details>
-</details>
-
-### Segoe icon support _planned_
-
-Use the Windows Segoe icon font as another icon source.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>icon-caching</i></summary>
 
-Planned. This would add many ready-made icons for results and tokens.
+- `category` ← `roadmap:docs/ROADMAP.md#icon-caching`
+- `dev` ← `src/shared_ui_elements/icon.py:14`
+- `how` ← `src/shared_ui_elements/icon.py:14`
+- `status` ← `src/shared_ui_elements/icon.py:14`
+- `summary` ← `src/shared_ui_elements/icon.py:14`
+- `title` ← `src/shared_ui_elements/icon.py:14`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>📝 <b>Nerd font icon support</b>: Add a Nerd Font icon source for results and UI elements.</summary>
 
-Would add another load method to the icon system.
-</details>
-</details>
-
-### Icon zoom animation _planned_
-
-Animate an icon when it loads or changes.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned.
+Planned. This would allow using Nerd Font glyphs as icons in addition to platform/file icons.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-A UI animation task on the icon widget.
+Would add a Nerd Font load method to `IconLoadMethod`/`LoadMethod` and render glyphs in the icon system.
 </details>
+
+<details>
+<summary>Sources: <i>segoe-icon-support</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#segoe-icon-support`
+- `dev` ← `src/platform_specific/icons.py:22`
+- `how` ← `src/platform_specific/icons.py:22`
+- `status` ← `src/platform_specific/icons.py:22`
+- `summary` ← `src/platform_specific/icons.py:22`
+- `title` ← `src/platform_specific/icons.py:22`
+</details>
+
+---
 </details>
 
 ---
 
 ## Online, Updates & Offline
 
-### Auto updater _implemented_
-
-Check for new versions on GitHub and install them.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Auto updater</b>: Check for new versions on GitHub and install them.</summary>
 
 Use the `Updater` command. The latest release is fetched, verified, downloaded, and extracted into a new version directory. Download and extraction both show progress in the result widget, and either phase can be cancelled with Enter. Auto Install is on by default; turn it off in the result widget to install manually with Enter. After installation, press Enter to restart into the new version.
 
@@ -1769,14 +2204,23 @@ Use the `Updater` command. The latest release is fetched, verified, downloaded, 
 
 The Linux tarball uses a single `Prospero-<version>/` top-level directory containing `Prospero/`, `install.sh`, `uninstall.sh`, `prospero.desktop` and `VERSION`. The updater unwraps that directory before selecting the app tree, so the same asset works for both installation and updates. Installation copies `uninstall.sh` to the stable install root and records every path it used in `install-paths.env`, so custom `PROSPERO_INSTALL_ROOT`, `XDG_BIN_HOME` and `XDG_DATA_HOME` values are handled correctly. The uninstaller removes only the install root, launcher symlink, desktop entry and icon; settings and application data are preserved unless `--purge-data` is passed. The generated `.desktop` file also exposes an **Uninstall Prospero** desktop action for desktop environments that support context-menu actions.
 </details>
-</details>
-
-### Custom update server _implemented_
-
-Point updates at a mirror or different domain.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>auto-updater</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#auto-updater`
+- `dev` ← `src/updater.py:14`
+- `how` ← `src/updater.py:14`
+- `status` ← `src/updater.py:14`
+- `summary` ← `src/updater.py:14`
+- `title` ← `src/updater.py:14`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Custom update server</b>: Point updates at a mirror or different domain.</summary>
 
 Pass `--update-domain <url>` on the command line.
 
@@ -1785,30 +2229,48 @@ Pass `--update-domain <url>` on the command line.
 
 The network client supports per-service base URL overrides (`set_base_url`). The updater applies the override for the `github` service.
 </details>
-</details>
-
-### Offline mode _implemented_
-
-Run without connecting to the internet.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>custom-update-server</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#custom-update-server`
+- `dev` ← `src/network/_client.py:23`
+- `how` ← `src/network/_client.py:23`
+- `status` ← `src/network/_client.py:23`
+- `summary` ← `src/network/_client.py:23`
+- `title` ← `src/network/_client.py:23`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Offline mode</b>: Run without connecting to the internet.</summary>
 
 Pass `--offline`. Fetches and downloads are refused while this is set.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-`src/network/_client.py` checks an `offline` flag and returns an offline error instead of making requests.
+`src/network/_client.py` checks an `offline` flag and returns an offline error instead of making requests. Some paths may still need hardening to guarantee nothing online is attempted while offline.
 </details>
-</details>
-
-### Network client _implemented_
-
-One shared, safe way to make network requests.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>offline-mode</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#offline-mode`
+- `dev` ← `src/network/_client.py:36`
+- `how` ← `src/network/_client.py:36`
+- `status` ← `src/network/_client.py:36`
+- `summary` ← `src/network/_client.py:36`
+- `title` ← `src/network/_client.py:36`
+</details>
+
+---
+</details>
+
+<details>
+<summary>✅ <b>Network client</b>: One shared, safe way to make network requests.</summary>
 
 No direct action; it powers updates and other network features.
 
@@ -1817,38 +2279,19 @@ No direct action; it powers updates and other network features.
 
 `src/network/_client.py` wraps `QNetworkAccessManager` with a User-Agent header, timeouts, safe redirects, streaming downloads, and cancellation.
 </details>
-</details>
-
-### Global offline enforcement _planned_
-
-Make sure absolutely nothing online is attempted while offline.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>network-client</i></summary>
 
-Planned hardening of the offline flag.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Most paths already respect the flag; this is about closing the remaining gaps.
+- `category` ← `roadmap:docs/ROADMAP.md#network-client`
+- `dev` ← `src/network/_client.py:49`
+- `how` ← `src/network/_client.py:49`
+- `status` ← `src/network/_client.py:49`
+- `summary` ← `src/network/_client.py:49`
+- `title` ← `src/network/_client.py:49`
 </details>
-</details>
 
-### Check-update argument _planned_
-
-Add an argument that decides whether to check for updates on launch.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Planned, for example `--check-update true`.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-Would be added to the argument parser and read at startup.
-</details>
+---
 </details>
 
 ---
@@ -1858,7 +2301,7 @@ Would be added to the argument parser and read at startup.
 Prospero can be configured and launched from the command line. These arguments are implemented.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary><b>Details</b></summary>
 
 ```
 prospero [options]
@@ -1880,6 +2323,17 @@ prospero [options]
 
 Parsed with `argparse` in `src/arg_parser.py`. Unknown arguments are ignored so that the config's own command-line source can also read dotted setting names.
 </details>
+
+<details>
+<summary>Sources: <i>@command_line</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#@command_line`
+- `dev` ← `src/arg_parser.py:14`
+- `how` ← `src/arg_parser.py:14`
+- `status` ← `src/arg_parser.py:14`
+- `summary` ← `src/arg_parser.py:14`
+- `title` ← `src/arg_parser.py:14`
+</details>
 </details>
 
 ---
@@ -1888,12 +2342,8 @@ Parsed with `argparse` in `src/arg_parser.py`. Unknown arguments are ignored so 
 
 These connect Prospero to other tools. They are not built yet.
 
-### Everything search _planned_
-
-Use the Everything tool to search files quickly.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>Everything search</b>: Use the Everything tool to search files quickly.</summary>
 
 Planned as part of the file-system provider.
 
@@ -1902,14 +2352,22 @@ Planned as part of the file-system provider.
 
 Would talk to Everything's SDK or its command-line interface.
 </details>
-</details>
-
-### Clipboard monitoring _planned_
-
-Watch the clipboard and offer quick actions for what it holds.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>everything-search</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#everything-search`
+- `dev` ← `roadmap:docs/ROADMAP.md#everything-search`
+- `how` ← `roadmap:docs/ROADMAP.md#everything-search`
+- `summary` ← `roadmap:docs/ROADMAP.md#everything-search`
+- `title` ← `roadmap:docs/ROADMAP.md#everything-search`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Clipboard monitoring</b>: Watch the clipboard and offer quick actions for what it holds.</summary>
 
 Planned. Copy something, then open Prospero to see suggested actions.
 
@@ -1918,14 +2376,22 @@ Planned. Copy something, then open Prospero to see suggested actions.
 
 Would need a clipboard watcher and a provider that reacts to changes.
 </details>
-</details>
-
-### Tags and aliases _planned_
-
-Search results by tag or alias instead of only by name.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>clipboard-monitoring</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#clipboard-monitoring`
+- `dev` ← `roadmap:docs/ROADMAP.md#clipboard-monitoring`
+- `how` ← `roadmap:docs/ROADMAP.md#clipboard-monitoring`
+- `summary` ← `roadmap:docs/ROADMAP.md#clipboard-monitoring`
+- `title` ← `roadmap:docs/ROADMAP.md#clipboard-monitoring`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Tags and aliases</b>: Search results by tag or alias instead of only by name.</summary>
 
 Planned. Typing a tag like `Power` would show all power-related commands.
 
@@ -1934,6 +2400,18 @@ Planned. Typing a tag like `Power` would show all power-related commands.
 
 Would add tags to results and include them in matching.
 </details>
+
+<details>
+<summary>Sources: <i>tags-and-aliases</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#tags-and-aliases`
+- `dev` ← `roadmap:docs/ROADMAP.md#tags-and-aliases`
+- `how` ← `roadmap:docs/ROADMAP.md#tags-and-aliases`
+- `summary` ← `roadmap:docs/ROADMAP.md#tags-and-aliases`
+- `title` ← `roadmap:docs/ROADMAP.md#tags-and-aliases`
+</details>
+
+---
 </details>
 
 ---
@@ -1942,12 +2420,8 @@ Would add tags to results and include them in matching.
 
 These providers are designed but not built yet (the color provider has some experimental work).
 
-### File System Provider _planned_
-
-Browse files and folders from the launcher.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>File System Provider</b>: Browse files and folders from the launcher.</summary>
 
 Planned: search by any part of a path, see file details, multi-select with `,`, and open a file with an app.
 
@@ -1956,14 +2430,22 @@ Planned: search by any part of a path, see file details, multi-select with `,`, 
 
 Intended to use the Everything tool for search and the Windows registry for "Open With" details.
 </details>
-</details>
-
-### Volume Provider _planned_
-
-Adjust system and per-app volume.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>file-system-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#file-system-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#file-system-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#file-system-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#file-system-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#file-system-provider`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Volume Provider</b>: Adjust system and per-app volume.</summary>
 
 Planned syntax like `Volume 5` or `<App Name> Volume 5`.
 
@@ -1972,14 +2454,22 @@ Planned syntax like `Volume 5` or `<App Name> Volume 5`.
 
 Would show a slider widget and control the Windows audio session.
 </details>
-</details>
-
-### Color Provider _in progress_
-
-Deal with colors: pick, convert, and mix them.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>volume-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#volume-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#volume-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#volume-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#volume-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#volume-provider`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Color Provider</b>: Deal with colors: pick, convert, and mix them.</summary>
 
 Planned features include a color wheel, mode conversion (for example hex to RGB), mixing colors, and a palette. Experimental code exists but is not on the main branch yet.
 
@@ -1988,14 +2478,22 @@ Planned features include a color wheel, mode conversion (for example hex to RGB)
 
 Built on the shared `src/color_calculator/` module, which uses `coloraide`.
 </details>
-</details>
-
-### Terminal / Shell Provider _planned_
-
-Run commands and watch their output live.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>color-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#color-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#color-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#color-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#color-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#color-provider`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Terminal / Shell Provider</b>: Run commands and watch their output live.</summary>
 
 Planned: type a command and see standard output update in the result.
 
@@ -2004,14 +2502,22 @@ Planned: type a command and see standard output update in the result.
 
 Would stream process output into a custom result widget.
 </details>
-</details>
-
-### Share Provider _planned_
-
-Share content to other apps, such as a messaging app.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>terminal-shell-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#terminal-shell-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#terminal-shell-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#terminal-shell-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#terminal-shell-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#terminal-shell-provider`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Share Provider</b>: Share content to other apps, such as a messaging app.</summary>
 
 Planned; the exact sharing targets are still being decided.
 
@@ -2020,14 +2526,22 @@ Planned; the exact sharing targets are still being decided.
 
 Depends on the inter-provider payload design.
 </details>
-</details>
-
-### Lyrics Provider _planned_
-
-Show lyrics for the song that is playing.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>share-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#share-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#share-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#share-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#share-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#share-provider`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Lyrics Provider</b>: Show lyrics for the song that is playing.</summary>
 
 Planned. Would show lyrics as a result.
 
@@ -2036,98 +2550,76 @@ Planned. Would show lyrics as a result.
 
 Would need a media-session reader and a lyrics source.
 </details>
+
+<details>
+<summary>Sources: <i>lyrics-provider</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#lyrics-provider`
+- `dev` ← `roadmap:docs/ROADMAP.md#lyrics-provider`
+- `how` ← `roadmap:docs/ROADMAP.md#lyrics-provider`
+- `summary` ← `roadmap:docs/ROADMAP.md#lyrics-provider`
+- `title` ← `roadmap:docs/ROADMAP.md#lyrics-provider`
+</details>
+
+---
 </details>
 
 ---
 
 ## Performance & Internals
 
-### Multithreading _implemented_
-
-Providers run in parallel instead of one after another.
-
 <details>
-<summary><b>How to use</b></summary>
+<summary>✅ <b>Optional dependency manager</b>: Install optional Python packages only when needed, with allowlist and hash checks.</summary>
 
-Automatic; it is why the window stays fast.
+Not exposed as a normal user-facing workflow yet. The backend can install allowlisted optional packages at pinned versions, report download progress, verify SHA-256, unpack into an app-managed modules directory, and make them importable.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
-A shared `ThreadPool` in `src/global_threading.py`.
+`src/package_manager/` contains the implementation: `PackageManager` (install/remove/track), allowlist/wheel selection (`_allowlist.py`), download via shared `NetworkClient`, SHA-256 verification and storage (`_storage.py`), and a custom import finder (`_finder.py`).
 </details>
-</details>
-
-### Incremental fuzzy matching _implemented_
-
-Speed up matching by only re-checking survivors as you type.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>optional-dependency-manager</i></summary>
 
-Automatic.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-`IncrementalMatcher` in `src/fuzzy_finder.py`. It scores every entry of a choice's `search_targets`, records all hits in `matched` (best first), and only rescans previous survivors when a query grows.
-</details>
-</details>
-
-### Optional dependency manager _in progress_
-
-Install extra parts only when they are needed, with checks in place.
-
-<details>
-<summary><b>How to use</b></summary>
-
-Not user-facing yet; it would let optional features pull in their own packages safely.
-
-<details>
-<summary><b>Developer notes</b></summary>
-
-`src/package_manager/` installs only allow-listed, pinned packages, verifies their hashes, and loads them through a custom import finder.
-</details>
+- `category` ← `roadmap:docs/ROADMAP.md#optional-dependency-manager`
+- `dev` ← `src/package_manager/__init__.py:12`
+- `how` ← `src/package_manager/__init__.py:12`
+- `status` ← `src/package_manager/__init__.py:12`
+- `summary` ← `src/package_manager/__init__.py:12`
+- `title` ← `src/package_manager/__init__.py:12`
 </details>
 
-### Lower memory use _planned_
-
-Reduce how much memory the app uses.
+---
+</details>
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>🚧 <b>Lower memory use</b>: Reduce how much memory the app uses.</summary>
 
-Planned behind the scenes.
+Ongoing work. Some improvements are already in place, but memory use is still being reduced.
 
 <details>
 <summary><b>Developer notes</b></summary>
 
 Goals include caching and reusing `QImage`/`QPixmap`, loading constants only when needed, and tracking and freeing Qt objects as soon as they are unused.
 </details>
-</details>
-
-### Unique result identifier _planned_
-
-Replace the current result id, which is a hash that can clash.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>lower-memory-use</i></summary>
 
-Internal. It would make results update and compare more reliably.
+- `category` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+- `dev` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+- `how` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+- `status` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+- `summary` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+- `title` ← `roadmap:docs/ROADMAP.md#lower-memory-use`
+</details>
+
+---
+</details>
 
 <details>
-<summary><b>Developer notes</b></summary>
-
-`BaseResult.__hash__` currently hashes text plus description.
-</details>
-</details>
-
-### VIM mode _planned_
-
-Edit the query with VIM-style keys.
-
-<details>
-<summary><b>How to use</b></summary>
+<summary>📝 <b>VIM mode</b>: Edit the query with VIM-style keys.</summary>
 
 Planned. Default mode would be Insert, with a Normal mode using `h`/`l`, `j`/`k`, `w`/`b`/`$`, `a`/`i`, `dd`, and more.
 
@@ -2136,14 +2628,22 @@ Planned. Default mode would be Insert, with a Normal mode using `h`/`l`, `j`/`k`
 
 Would add a key-handling mode layer to the query box and results list.
 </details>
-</details>
-
-### Multi-command _planned_
-
-Run several commands from one query.
 
 <details>
-<summary><b>How to use</b></summary>
+<summary>Sources: <i>vim-mode</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#vim-mode`
+- `dev` ← `roadmap:docs/ROADMAP.md#vim-mode`
+- `how` ← `roadmap:docs/ROADMAP.md#vim-mode`
+- `summary` ← `roadmap:docs/ROADMAP.md#vim-mode`
+- `title` ← `roadmap:docs/ROADMAP.md#vim-mode`
+</details>
+
+---
+</details>
+
+<details>
+<summary>📝 <b>Multi-command</b>: Run several commands from one query.</summary>
 
 Planned. Like the calculator's `;`, but for actions.
 
@@ -2152,6 +2652,19 @@ Planned. Like the calculator's `;`, but for actions.
 
 Would extend the `;` handling to non-calculator results.
 </details>
+
+<details>
+<summary>Sources: <i>multi-command</i></summary>
+
+- `category` ← `roadmap:docs/ROADMAP.md#multi-command`
+- `dev` ← `src/providers/calculator_provider/calculator_provider.py:175`
+- `how` ← `src/providers/calculator_provider/calculator_provider.py:175`
+- `status` ← `src/providers/calculator_provider/calculator_provider.py:175`
+- `summary` ← `src/providers/calculator_provider/calculator_provider.py:175`
+- `title` ← `src/providers/calculator_provider/calculator_provider.py:175`
+</details>
+
+---
 </details>
 
 ---
@@ -2164,18 +2677,19 @@ These are bugs or rough edges that are still open.
 <summary><b>Open issues</b></summary>
 
 - Widgets inside layouts do not have antialiasing, so some animations look slightly rough.
-- The hotkey does not trigger when an administrator application is focused.
-- An icon can fall back to the default and reuse it from the cache without retrying a fetch.
-- A memory leak can be reproduced by pressing `D`, then the left arrow, and repeating.
+- The hotkey does not trigger when an administrator application is focused on windows.
 - A scientific number cannot have a unit attached.
 - A percent number cannot have a unit attached.
 - A constant next to a number can be misread (for example, `1pi` becomes a wrong number).
-- Sometimes apps are not re-sorted by score when a query is typed before the app list has finished loading.
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>Sources: <i>@known_issues</i></summary>
 
-These are tracked in the project's `Todo.md` under "Known Issues". The antialiasing and icon-cache items are related to the custom result widgets and the icon loader.
+- `category` ← `roadmap:docs/ROADMAP.md#@known_issues`
+- `how` ← `roadmap:docs/ROADMAP.md#@known_issues`
+- `label` ← `roadmap:docs/ROADMAP.md#@known_issues`
+- `summary` ← `roadmap:docs/ROADMAP.md#@known_issues`
+- `title` ← `roadmap:docs/ROADMAP.md#@known_issues`
 </details>
 </details>
 
@@ -2191,12 +2705,16 @@ Ideas that are interesting but not committed to yet.
 - 3D graphs in the calculator (overkill, but fun).
 - A small chart for `min` and `max` results.
 - A share target picker.
-- More token types for the placeholder.
+- Color picker for Color-Provider
 
 <details>
-<summary><b>Developer notes</b></summary>
+<summary>Sources: <i>@future_ideas</i></summary>
 
-These come from the project notes and are marked with a `?` or `[R]` status.
+- `category` ← `roadmap:docs/ROADMAP.md#@future_ideas`
+- `how` ← `roadmap:docs/ROADMAP.md#@future_ideas`
+- `label` ← `roadmap:docs/ROADMAP.md#@future_ideas`
+- `summary` ← `roadmap:docs/ROADMAP.md#@future_ideas`
+- `title` ← `roadmap:docs/ROADMAP.md#@future_ideas`
 </details>
 </details>
 

@@ -19,6 +19,45 @@ Two request styles are offered:
 
 Both accept an optional callback and also emit signals, and both can be cancelled through
 :meth:`NetworkClient.cancel`.
+
+feature: custom-update-server
+title: Custom update server
+status: implemented
+summary: Point updates at a mirror or different domain.
+
+## Details
+
+Pass `--update-domain <url>` on the command line.
+
+## Developer notes
+
+The network client supports per-service base URL overrides (`set_base_url`). The updater applies the override for the `github` service.
+
+feature: offline-mode
+title: Offline mode
+status: implemented
+summary: Run without connecting to the internet.
+
+## Details
+
+Pass `--offline`. Fetches and downloads are refused while this is set.
+
+## Developer notes
+
+`src/network/_client.py` checks an `offline` flag and returns an offline error instead of making requests. Some paths may still need hardening to guarantee nothing online is attempted while offline.
+
+feature: network-client
+title: Network client
+status: implemented
+summary: One shared, safe way to make network requests.
+
+## Details
+
+No direct action; it powers updates and other network features.
+
+## Developer notes
+
+`src/network/_client.py` wraps `QNetworkAccessManager` with a User-Agent header, timeouts, safe redirects, streaming downloads, and cancellation.
 """
 
 import logging

@@ -1,3 +1,31 @@
+"""feature: loading-spinner-and-default-icon
+title: Loading spinner and default icon
+status: implemented
+summary: Show a spinner while an icon loads and a default icon if it fails.
+
+## Details
+
+Automatic.
+
+## Developer notes
+
+`src/shared_ui_elements/icon.py` manages the icon state (default, loading, loaded) and animates the spinner. A zoom/load-change animation is a possible future polish.
+
+feature: icon-caching
+title: Icon caching
+status: implemented
+summary: Loaded icons are cached and reused.
+
+## Details
+
+Icons load faster the second time. Each cached icon will expire in 10 minutes. Refetches if expired.
+
+## Developer notes
+
+The icon widget keeps a cache with a timeout.
+
+"""
+
 import math
 import time
 from enum import Enum, auto

@@ -1,3 +1,17 @@
+"""feature: maximum-results
+title: Maximum results
+status: planned
+summary: Control how many results a provider returns.
+
+## Details
+
+Planned. The config field `general.results_box.maximum_results` exists (default `5`), but the limit is not wired into provider result handling yet.
+
+## Developer notes
+
+Config field is defined in `src/configs/categories/general_category.py`; result limiting still needs to be applied where providers/results are collected.
+"""
+
 from typing import Annotated
 
 from pydantic import Field

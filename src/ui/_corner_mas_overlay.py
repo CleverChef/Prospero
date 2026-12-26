@@ -1,3 +1,9 @@
+"""Corner mask overlay used to give the frameless window rounded corners.
+
+Laid over the main window contents and paints transparent corners using source
+composition so the window appears rounded.
+"""
+
 from typing import override
 
 from PySide6.QtCore import Qt

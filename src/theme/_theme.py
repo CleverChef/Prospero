@@ -1,3 +1,58 @@
+"""feature: system-dark-light-mode
+title: System / Dark / Light mode
+status: implemented
+summary: Choose how Prospero looks, or follow the system.
+
+## Details
+
+Set `appearance.theme_mode` to `System`, `Dark`, or `Light` in the config. `System` follows the desktop light/dark setting (on Windows and Linux) and switches automatically.
+
+## Developer notes
+
+Defined in `src/configs/categories/appearance_category.py`. Theme changes are applied by `src/theme/_theme.py`, which reads the system preference from `QApplication.styleHints().colorScheme()` and listens to `colorSchemeChanged`.
+
+feature: custom-themes
+title: Custom themes
+status: planned
+summary: Use your own theme files.
+
+## Details
+
+Planned. The intended design is to set `appearance.dark_theme` and `appearance.light_theme` to theme files (or pass `--theme` / `--dark-theme` / `--light-theme`). Themes would be TOML files describing colors, fonts, and corner radius for the main window, query bar, results area, and result rows.
+
+## Developer notes
+
+`src/theme/_theme.py` already contains theme models and loading/fallback logic for TOML theme files, but the feature is not considered complete yet.
+
+feature: font-customization
+title: Font customization
+status: planned
+summary: Set fonts separately for the query box, results, and descriptions, all inheriting from a base font.
+
+## Details
+
+Planned through the settings window.
+
+## Developer notes
+
+The theme model already has font config per region; the missing part is exposing it in the settings UI.
+
+feature: animated-theme-change
+title: Animated theme change
+status: planned
+summary: Smoothly animate a switch between themes.
+
+## Details
+
+Planned. The idea is a circular reveal when the theme changes.
+
+## Developer notes
+
+Designed in the project notes as a `ThemeMixin` that captures the old and new themes and reveals one over the other with an expanding circle.
+
+
+"""
+
 import logging
 import tomllib
 from collections.abc import Callable, Generator

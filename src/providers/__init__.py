@@ -5,6 +5,33 @@ results from all providers.
 
 NOTE: Name of each provider class treated as the id of the provider. the `name` attribute in provider
 instances are only for show in UI. They are not treated as id.
+
+feature: pluggable-providers
+title: Pluggable providers
+status: implemented
+summary: The launcher does not hard-code what it can find. Each feature is a provider that plugs into the same system.
+
+## Details
+
+This is automatic. When you type, every enabled provider is asked, and all of their results are merged and sorted by score.
+
+## Developer notes
+
+`src/providers/_base_provider.py` defines `BaseProvider` with a `search()` method. The registry in `src/providers/__init__.py` keeps a list of provider classes and live instances. See `FEATURES.md` sections below for the built-in providers.
+
+feature: enable-or-disable-a-provider
+title: Enable or disable a provider
+status: implemented
+summary: Provider enable/disable is implemented in the backend, but there is no normal settings UI for it yet.
+
+## Details
+
+In normal use there is no frontend control for this yet. When Prospero is started with `--debug`, the debug provider exposes `Enable Provider:` and `Disable Provider:` commands so you can toggle providers from the results list.
+
+## Developer notes
+
+The backend lives in `src/providers/__init__.py`: `enable_provider()` and `disable_provider()` move provider classes between `PROVIDERS_I` and `DISABLED_PROVIDERS` and call `enable_hook()` / `disable_hook()`. The user-facing commands are currently registered by the debug provider (`src/providers/debug_provider.py`), so they are only available in `--debug` mode.
+
 """
 
 import logging

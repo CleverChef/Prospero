@@ -28,6 +28,19 @@ Speed strategy:
      If the new query extends the old one (user typed one more letter), it
      only re-scans that (usually much smaller) surviving set instead of the
      full list — this is the single biggest win for large lists.
+
+feature: fuzzy-search
+title: Fuzzy search
+status: implemented
+summary: Typing part of a name finds it, even if the letters are not next to each other.
+
+## Details
+
+You do not need to type things exactly. Typing `vsc` can find "Visual Studio Code". The best match is selected automatically, and matched letters are highlighted in each result.
+
+## Developer notes
+
+`src/fuzzy_finder.py` implements a subsequence matcher with scoring bonuses for word boundaries, camelCase, and consecutive matches, similar to the fuzzy scoring in `fzf` and VS Code. `IncrementalMatcher` keeps a shrinking candidate list, so typing one more letter only re-checks the previous survivors instead of everything.
 """
 
 from __future__ import annotations

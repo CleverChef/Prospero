@@ -1,3 +1,46 @@
+"""feature: check-for-updates
+title: Check for updates
+status: implemented
+summary: Check for and install a newer version.
+
+## Details
+
+Type `Updater` and use the updater result to check for and download an update.
+
+## Developer notes
+
+The command uses a custom result widget. The download and install logic is in `src/updater.py`.
+
+feature: auto-updater
+title: Auto updater
+status: implemented
+summary: Check for new versions on GitHub and install them.
+
+## Details
+
+Use the `Updater` command. The latest release is fetched, verified, downloaded, and extracted into a new version directory. Download and extraction both show progress in the result widget, and either phase can be cancelled with Enter. Auto Install is on by default; turn it off in the result widget to install manually with Enter. After installation, press Enter to restart into the new version.
+
+## Developer notes
+
+`src/updater.py` fetches the latest release from the GitHub API and selects the preferred platform asset (`*-windows-x86_64.tar.xz` or `*-linux-x86_64.tar.xz`), with `*-windows-x86_64.zip` and `*-linux-x86_64.tar.gz` kept as legacy fallbacks. It verifies the advertised size and `sha256` digest, then extracts with traversal checks into `versions/<version>/` when the UI requests installation. Windows writes `pending.txt` and starts `ProsperoLauncher.exe --wait-pid <pid>`; the launcher waits for the old process, promotes `current.txt` and starts the new version. Linux atomically swaps the `current` symlink. The restart is user-triggered from the result widget; running from source can check for updates but refuses installation. Cleanup keeps the current and previous versions for rollback.
+
+The Linux tarball uses a single `Prospero-<version>/` top-level directory containing `Prospero/`, `install.sh`, `uninstall.sh`, `prospero.desktop` and `VERSION`. The updater unwraps that directory before selecting the app tree, so the same asset works for both installation and updates. Installation copies `uninstall.sh` to the stable install root and records every path it used in `install-paths.env`, so custom `PROSPERO_INSTALL_ROOT`, `XDG_BIN_HOME` and `XDG_DATA_HOME` values are handled correctly. The uninstaller removes only the install root, launcher symlink, desktop entry and icon; settings and application data are preserved unless `--purge-data` is passed. The generated `.desktop` file also exposes an **Uninstall Prospero** desktop action for desktop environments that support context-menu actions.
+
+feature: changelog-after-update
+title: Changelog after update
+status: planned
+summary: Show what changed after an automatic update.
+
+## Details
+
+Planned. On first launch after an update, the changelog would be shown.
+
+## Developer notes
+
+Would use the release body already returned by the updater.
+
+"""
+
 import fnmatch
 import logging
 import os

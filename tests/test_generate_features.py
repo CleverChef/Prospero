@@ -1,0 +1,190 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import generate_features as gf  # noqa: E402, I001
+
+
+ROADMAP = """\
+# Roadmap
+
+## @categories
+1. Example — Example category.
+
+## planned-one
+category: Example
+title: Planned one
+summary: A planned feature.
+
+## canceled-one
+category: Example
+title: Canceled one
+summary: A canceled feature.
+canceled: Not worth the maintenance.
+dev: Kept for reference.
+"""
+
+SOURCE = '''\
+"""feature: planned-one
+status: implemented
+
+## Details
+
+Use it.
+
+## Developer notes
+
+Internal detail.
+"""
+'''
+
+
+def write_sources(tmp_path: Path, source: str = SOURCE, roadmap: str = ROADMAP) -> tuple[Path, Path]:
+    roadmap_path = tmp_path / "ROADMAP.md"
+    roadmap_path.write_text(roadmap, encoding="utf-8")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "feature.py").write_text(source, encoding="utf-8")
+    return roadmap_path, src
+
+
+def test_real_sources_parse() -> None:
+    docs = gf.parse_roadmap(gf.ROADMAP)
+    gf.parse_source_docstrings(docs)
+    assert len(docs.entries) == 97
+    assert len(docs.sections) == 3
+
+
+def test_source_complements_roadmap_without_warnings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    roadmap_path, src = write_sources(tmp_path)
+    monkeypatch.setattr(gf, "SRC", src)
+    docs = gf.parse_roadmap(roadmap_path)
+    gf.parse_source_docstrings(docs)
+
+    entry = next(entry for entry in docs.entries if entry.id == "planned-one")
+    assert entry.category == "Example"
+    assert entry.title == "Planned one"
+    assert entry.summary == "A planned feature."
+    assert entry.status == "implemented"
+    assert entry.field_sources["category"] != entry.field_sources["status"]
+    assert "Use it." in gf.render(docs)
+    assert capsys.readouterr().err == ""
+
+
+def test_source_override_warns_about_redundant_roadmap_field(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    roadmap_path, src = write_sources(
+        tmp_path, source=SOURCE.replace("status: implemented", "status: implemented\nsummary: Now implemented.")
+    )
+    monkeypatch.setattr(gf, "SRC", src)
+    docs = gf.parse_roadmap(roadmap_path)
+    gf.parse_source_docstrings(docs)
+
+    entry = next(entry for entry in docs.entries if entry.id == "planned-one")
+    assert entry.summary == "Now implemented."
+    err = capsys.readouterr().err
+    assert "field 'summary'" in err
+    assert "remove 'summary' from roadmap.md" in err
+
+
+def test_roadmap_defaults_to_planned_and_canceled_reason(tmp_path: Path) -> None:
+    docs = gf.parse_roadmap(write_sources(tmp_path)[0])
+    planned = next(entry for entry in docs.entries if entry.id == "planned-one")
+    canceled = next(entry for entry in docs.entries if entry.id == "canceled-one")
+
+    assert planned.status is None
+    assert canceled.canceled == "Not worth the maintenance."
+    rendered = gf.render(docs)
+    assert "📝 <b>Planned one</b>: A planned feature." in rendered
+    assert "❌ <b>Canceled one</b>: A canceled feature. Not worth the maintenance." in rendered
+
+
+def test_canceled_source_conflict_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    roadmap_path, src = write_sources(tmp_path)
+    monkeypatch.setattr(gf, "SRC", src)
+    docs = gf.parse_roadmap(roadmap_path)
+    (src / "canceled.py").write_text(
+        SOURCE.replace("planned-one", "canceled-one").replace("status: implemented", "status: planned"),
+        encoding="utf-8",
+    )
+    with pytest.raises(gf.DocsError, match="canceled in roadmap"):
+        gf.parse_source_docstrings(docs)
+
+
+def test_unknown_category_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    roadmap_path, src = write_sources(tmp_path)
+    monkeypatch.setattr(gf, "SRC", src)
+    docs = gf.parse_roadmap(roadmap_path)
+    (src / "feature.py").write_text(SOURCE.replace("status: implemented", "category: Missing\nstatus: implemented"), encoding="utf-8")
+    with pytest.raises(gf.DocsError, match="unknown category"):
+        gf.parse_source_docstrings(docs)
+
+
+ORDER_ROADMAP = """\
+# Roadmap
+
+## @categories
+1. Example
+
+## zeta
+category: Example
+
+## alpha
+category: Example
+"""
+
+ORDER_SOURCE = '''\
+"""feature: zeta
+title: Zeta
+status: implemented
+summary: Second in the file.
+
+## Details
+
+Use Zeta.
+
+feature: alpha
+title: Alpha
+status: implemented
+summary: First in the file.
+
+## Details
+
+Use Alpha.
+"""
+'''
+
+
+def test_roadmap_file_order_is_authoritative(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    roadmap_path = tmp_path / "ROADMAP.md"
+    roadmap_path.write_text(ORDER_ROADMAP, encoding="utf-8")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "features.py").write_text(ORDER_SOURCE, encoding="utf-8")
+    monkeypatch.setattr(gf, "SRC", src)
+
+    docs = gf.parse_roadmap(roadmap_path)
+    gf.parse_source_docstrings(docs)
+    rendered = gf.render(docs)
+
+    assert rendered.index("✅ <b>Zeta</b>: Second in the file.") < rendered.index("✅ <b>Alpha</b>: First in the file.")
+
+
+def test_source_without_roadmap_entry_is_rejected(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    roadmap_path = tmp_path / "ROADMAP.md"
+    roadmap_path.write_text("## @categories\n1. Example\n", encoding="utf-8")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "orphan.py").write_text(SOURCE, encoding="utf-8")
+    monkeypatch.setattr(gf, "SRC", src)
+
+    docs = gf.parse_roadmap(roadmap_path)
+    with pytest.raises(gf.DocsError, match="no entry in docs/ROADMAP.md"):
+        gf.parse_source_docstrings(docs)

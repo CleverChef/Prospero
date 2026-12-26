@@ -1,3 +1,115 @@
+"""feature: the-main-window
+title: The main window
+status: implemented
+summary: A frameless, always-on-top window with rounded corners that fades and slides in when opened.
+
+## Details
+
+The window holds the query box at the top and the list of results below it. It always stays above other windows so it never gets buried. Drag it by the background to move it, and if "remember position" is on, it reopens where you left it.
+
+## Developer notes
+
+Implemented in `src/ui/main_window.py`. Uses `FramelessWindowHint`, `WindowStaysOnTopHint`, and a translucent background, plus a corner mask overlay (`src/ui/_corner_mas_overlay.py`) for the rounded shape. Size and position are driven by `src/configs/categories/window_geometry_category.py`. Scrolling long names/descriptions (a `ScrollingLabel` widget on a development branch) is a possible future polish.
+
+feature: result-navigation
+title: Result navigation
+status: implemented
+summary: Move through results with the keyboard and run the one you want.
+
+## Details
+
+- `Tab` or `Down` — next result
+- `Shift + Tab` or `Up` — previous result
+- `Enter` — run the selected result
+- `Esc` — close the window
+
+## Developer notes
+
+Focus is tracked in `MainWindow` (`_shadow_focused_idx`) and drawn by `src/ui/_focused_result_bar.py`. The results scroll area auto-scrolls to keep the focused item visible.
+
+
+feature: open-and-close-animation
+title: Open and close animation
+status: implemented
+summary: The window grows in and shrinks out with easing.
+
+## Details
+
+Automatic when you open or close it.
+
+## Developer notes
+
+Width and height animations in `MainWindow`, plus an animated results layout (`src/shared_ui_elements/custom_vbox_layout.py`). Vertical-direction animation is a possible future extension.
+
+feature: scroll-to-the-focused-result
+title: Scroll to the focused result
+status: implemented
+summary: The list scrolls so the selected result is always visible.
+
+## Details
+
+Automatic when you navigate with the arrow keys.
+
+## Developer notes
+
+`_scroll_results_if_needed()` in `src/ui/main_window.py` animates the scrollbar.
+
+feature: remember-window-position
+title: Remember window position
+status: implemented
+summary: Reopen the window where you last put it.
+
+## Details
+
+Enable "remember" in `window_geometry.position`.
+
+## Developer notes
+
+The position config is updated on drag and saved. Smooth animation when the configured position changes is a possible future extension.
+
+feature: result-count-token
+title: Result count token
+status: implemented
+summary: Insert the number of current results.
+
+## Details
+
+Use `{app.result_count}` in the placeholder.
+
+## Developer notes
+
+Registered by the main window and updated whenever results change.
+
+feature: provider-count-token
+title: Provider count token
+status: planned
+summary: Insert the number of providers that returned results.
+
+## Details
+
+Planned.
+
+## Developer notes
+
+Would be a sibling of `app.result_count`.
+
+feature: window-shadow
+title: Window shadow
+status: planned
+summary: Add a drop shadow around the window.
+
+## Details
+
+Planned.
+
+## Developer notes
+
+It's hard _or not possible by me_ to draw a shadow to the window with trunslucent-to-mouse-inputs with PySide.
+Current plan is to place another window underneath the main window solely for the shadow.
+Or try with the use of OS specific APIs.
+
+"""
+
 import logging
 from collections.abc import Collection
 from typing import Literal, cast, override

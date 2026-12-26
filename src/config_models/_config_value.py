@@ -1,6 +1,19 @@
 """
 Contains the base class of values of configs. This is for, keep track of what's changing and
 trigger hooks when the value is updated.
+
+feature: config-auto-reload
+title: Config auto-reload
+status: implemented
+summary: The app notices when the config file changes.
+
+## Details
+
+Edit the config file and save it; Prospero picks up the change without restarting.
+
+## Developer notes
+
+Config values are observable (`src/config_models/_config_value.py`). The settings layer subscribes to changes and broadcasts a `ChangeEvent` to the UI.
 """
 
 import inspect

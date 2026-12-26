@@ -1,3 +1,17 @@
+"""feature: threaded-search
+title: Threaded search
+status: implemented
+summary: Every provider searches on its own background thread, so a slow provider never freezes the window.
+
+## Details
+
+Just type. Slow providers (like loading the app list) show a loading indicator while they work, and the window stays responsive.
+
+## Developer notes
+
+A shared `THREAD_POOL` in `src/global_threading.py` runs the work. `BaseProvider.search_async()` submits `search()` to the pool and reports back through a callback.
+"""
+
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Collection
 from typing import override

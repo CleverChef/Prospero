@@ -1,4 +1,57 @@
-"""App provider for the application launcher."""
+r"""App provider for the application launcher.
+
+feature: launch-applications
+title: Launch applications
+status: implemented
+summary: Find and open applications: Start Menu shortcuts and Microsoft Store / UWP apps on Windows, and `.desktop` entries on Linux.
+
+## Details
+
+Start typing an app's name, pick it from the results, and press `Enter`. On Windows both classic desktop shortcuts (`.lnk` files) and packaged apps are supported. On Linux the entries are read from the XDG data directories (`~/.local/share/applications`, `/usr/share/applications`, …).
+
+## Developer notes
+
+`src/providers/application_provider/` builds a list of `AppResult`s. On Windows desktop apps are launched with `start "" "<path>"` and UWP apps with `start shell:appsFolder\<app_id>`. On Linux `_linux.py` parses `[Desktop Entry]` sections, strips the `Exec` field codes and launches the resulting argv directly with the current `AppDetail.exec_command`. `_get_app_details._build_full_app_list()` dispatches to the right implementation.
+
+feature: app-icons
+title: App icons
+status: implemented
+summary: Each app result shows the program's real icon.
+
+## Details
+
+Just look at the result. While the icon is loading, a spinner is shown, and a default icon appears if one cannot be found.
+
+## Developer notes
+
+On Windows icons are extracted with the Windows shell API in `src/platform_specific/windows/icons.py`. On Linux `_linux.py` resolves the freedesktop `Icon=` name to a real file (theme directories, then `/usr/share/pixmaps`) and it is loaded by `src/platform_specific/linux/icons.py`. `src/platform_specific/icons.py` is the platform facade; both feed `src/shared_ui_elements/icon.py`.
+
+feature: search-shortcuts-by-path
+title: Search shortcuts by path
+status: implemented
+summary: Also match on the shortcut's path, not just its name.
+
+## Details
+
+Typing part of an app's path can match it. This works automatically because app paths are included in the searchable fields.
+
+## Developer notes
+
+`AppProvider._update_app_details()` adds the app id/path (`d.app_id` for UWP, `d.path` otherwise) to `search_targets`, so fuzzy matching considers it alongside name/description.
+
+feature: deduplicate-apps
+title: Deduplicate apps
+status: implemented
+summary: Hide duplicate entries that point to the same program.
+
+## Details
+
+Automatic. Duplicate application entries are filtered during app discovery.
+
+## Developer notes
+
+On Windows, `src/providers/application_provider/windows/apps.py` parses `.lnk` files and skips entries whose dedupe key (target/arguments/start-in/description identity) was already seen. On Linux, `src/providers/application_provider/linux/apps.py` dedupes by desktop ID across XDG data dirs (user entries take precedence).
+"""
 
 from __future__ import annotations
 
@@ -36,7 +89,7 @@ class AppResult(BaseResult, BaseChoice):
 
     @override
     def __hash__(self) -> int:
-        return hash(self.text + str(self.launch.args))
+         return hash(self.text + str(self.launch.args))
 
 
 class AppProvider(BaseProvider):

@@ -1,6 +1,34 @@
-"""
+"""Register query placeholder tokens used by the query box.
+
 This is file is only for register tokens from all over the project. Query Box will use registered
 tokens to render the placeholder.
+
+feature: provider-defined-placeholder-tokens
+title: Provider-defined placeholder tokens
+status: implemented
+summary: Providers can register their own tokens for the query-box placeholder.
+
+## Details
+
+Tokens are registered by name and can be used in the placeholder format as `{token.name}`. For example, the calculator provider registers `{provider.calc.result}` and `{provider.calc.last_result}`.
+
+## Developer notes
+
+`register_query_placeholder_token()` / `unregister_query_placeholder_token()` in `src/query_placeholder_tokens.py` back the token registry. `PlaceholderFormatter` reads registered tokens and updates when hooks fire.
+
+feature: custom-shell-tokens
+title: Custom shell tokens
+status: planned
+summary: Fetch a token's value by running a shell command.
+
+## Details
+
+Planned. A token could run a command and show its output.
+
+## Developer notes
+
+Would extend the token registration API.
+
 """
 
 from collections.abc import Callable

@@ -1,3 +1,30 @@
+"""feature: custom-commands
+title: Custom commands
+status: planned
+summary: Add your own shell commands as results.
+
+## Details
+
+Planned. You would define commands in the config and they would show up as results.
+
+## Developer notes
+
+Would extend the command registry with user-provided entries.
+
+feature: window-commands
+title: Window commands
+status: planned
+summary: Control open windows from the launcher.
+
+## Details
+
+Planned commands like `Raise <Window>`, `Quit <Window>`, `Minimize <Window>`, `Maximize <Window>`, and `Restart <Window>`.
+
+## Developer notes
+
+Needs a Windows window-enumeration helper and a new command source.
+"""
+
 import logging
 import subprocess
 import sys

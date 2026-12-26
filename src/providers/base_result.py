@@ -1,3 +1,31 @@
+"""feature: running-a-result
+title: Running a result
+status: implemented
+summary: Each result knows what to do when it is chosen, and can offer more than one action.
+
+## Details
+
+Press `Enter` on a result to run its main action. For example, a calculator result copies the answer, and an application result launches the app. Some results also support an "expand" action for seeing more options in the future.
+
+## Developer notes
+
+Results extend `BaseResult` in `src/providers/base_result.py`. The actions are `ExecutionAction.Trigger` (the main action) and `ExecutionAction.Expand` (extra options). A result can also ask the window to close after it runs, or show a suggestion in the query box.
+
+feature: one-dataclass-for-results-and-choices
+title: One dataclass for results and choices
+status: implemented
+summary: Search results and fuzzy-matching choices are the same object, so there is less duplication.
+
+## Details
+
+No user-facing action; it is an internal cleanup that makes results and matching behave consistently.
+
+## Developer notes
+
+`BaseResult` doubles as a fuzzy choice: providers fill `search_targets` with every string worth searching (name, description, path), and the matcher writes `score` plus `matched` — one `(target_index, score, positions)` entry per successful target, best first. `text` remains the displayed label.
+
+"""
+
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -51,6 +79,7 @@ class BaseResult(ABC):
 
     @override
     def __hash__(self) -> int:
+        # TODO: replace with a stable unique id; text+description hash can clash.
         return hash(self.text + (self.description or ""))
 
 

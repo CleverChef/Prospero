@@ -7,6 +7,19 @@ it can never quietly change how colors parse.
 
 This package is Qt free. The one place Qt is needed, ``Color.to_qcolor``, imports PySide6 lazily for
 that reason, and nothing here needs a QApplication.
+
+feature: global-color-calculator
+title: Global color calculator
+status: in progress
+summary: One shared color system used by both the theme and the planned color provider.
+
+## Details
+
+In development. The color backend exists and is usable internally, but it is not yet exposed as a complete user-facing color workflow.
+
+## Developer notes
+
+`src/color_calculator/` provides a ColorAide-based `Color` type, named-color loading, and settings (`apply_settings()`). It is Qt-free except for a lazy `Color.to_qcolor()`.
 """
 
 import logging

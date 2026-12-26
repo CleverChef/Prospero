@@ -1,3 +1,18 @@
+"""feature: focused-result-bar
+title: Focused-result bar
+status: implemented
+summary: A small vertical bar marks the currently selected result.
+
+## Details
+
+It follows the selected row as you move up and down.
+
+## Developer notes
+
+`src/ui/_focused_result_bar.py`, positioned by the main window. A more animated line in front of the selected result is a possible future polish.
+
+"""
+
 from typing import cast, override
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QRect, Qt

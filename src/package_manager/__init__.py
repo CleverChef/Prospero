@@ -8,6 +8,19 @@ Currently defines:
     - PackageManager: installs, tracks and removes modules.
     - PackageError: a module could not be resolved, installed or removed.
     - AllowedPackage, AllowedWheel: the allowlist entries.
+
+feature: optional-dependency-manager
+title: Optional dependency manager
+status: implemented
+summary: Install optional Python packages only when needed, with allowlist and hash checks.
+
+## Details
+
+Not exposed as a normal user-facing workflow yet. The backend can install allowlisted optional packages at pinned versions, report download progress, verify SHA-256, unpack into an app-managed modules directory, and make them importable.
+
+## Developer notes
+
+`src/package_manager/` contains the implementation: `PackageManager` (install/remove/track), allowlist/wheel selection (`_allowlist.py`), download via shared `NetworkClient`, SHA-256 verification and storage (`_storage.py`), and a custom import finder (`_finder.py`).
 """
 
 from ._allowlist import (

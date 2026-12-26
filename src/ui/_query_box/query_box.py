@@ -1,3 +1,31 @@
+"""feature: loading-animation
+title: Loading animation
+status: implemented
+summary: The query box shows an animated line while providers are working.
+
+## Details
+
+Automatic. It appears while results are loading and disappears when they are ready.
+
+## Developer notes
+
+`src/ui/_query_box/query_box.py` draws a tapered arc along the bottom edge, synced to the screen refresh rate (capped at 120 fps).
+
+feature: suggestions-and-autofill
+title: Suggestions and autofill
+status: in review
+summary: Show a suggested completion in the query box for the focused result.
+
+## Details
+
+When a focused result provides a suggestion, the query box renders the remaining suffix as faint text. This is currently under review because the use case is still unclear and accepting the suggestion with a key (for example `Tab`) is not wired up yet.
+
+## Developer notes
+
+`QueryBox.set_suggestion()` / `_update_suggestion()` in `src/ui/_query_box/query_box.py` render the suffix. `MainWindow` passes `result.attributes.suggestion_request` to the query box. Results can set `suggestion_request`; missing piece is an explicit accept/autofill keybinding.
+
+"""
+
 from collections.abc import Callable
 from functools import partial
 from typing import override

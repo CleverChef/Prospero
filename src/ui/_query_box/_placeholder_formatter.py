@@ -1,3 +1,38 @@
+"""feature: customizable-placeholder
+title: Customizable placeholder
+status: implemented
+summary: Show live information in the empty query box using placeholder tokens.
+
+## Details
+
+The query box can show a placeholder when the query is empty. The placeholder is a format string with tokens wrapped in braces, for example:
+
+```
+{time:{h}:{mm}:{ss} {A}}
+{time: {d}.{month}.{YYYY}} {time:{h}:{mm}:{ss} {A}}
+{app.name} v{app.version}
+CPU {system.cpu_usage} | RAM {system.memory_usage}
+```
+
+Token forms:
+- `{token}` — insert a token value.
+- `{token:arg}` — pass an argument to the token (used by some tokens).
+- `{token:{inner}:{inner2}}` — nested formatting (common for time).
+
+Available tokens:
+- **Date/time:** `{time:...}` (formatted time, supports nested tokens like `{h}`, `{mm}`, `{ss}`, `{A}`, `{d}`, `{month}`, `{YYYY}`), `{YYYY}`, `{YY}`, `{M}`, `{MM}`, `{MMM}`, `{MMMM}`, `{month}`, `{D}`, `{DD}`, `{DDD}`, `{DDDD}`, `{d}`, `{dd}`, `{ddd}`, `{dddd}`, `{H}`, `{HH}`, `{h}`, `{hh}`, `{m}`, `{mm}`, `{s}`, `{ss}`, `{S}`, `{SSS}`, `{A}`, `{a}`, `{W}`, `{WW}`. Using `{SSS}` switches refresh to millisecond updates.
+- **App info:** `{app.name}`, `{app.version}`, `{app.pid}`, `{app.uptime}`, `{v.major}`, `{v.minor}`, `{v.micro}`, `{v.patch}`.
+- **System info:** `{system.os}`, `{system.arch}`, `{system.hostname}`, `{system.cpu_usage}`, `{system.memory_usage}`, `{system.battery}`, `{system.uptime}`, `{system.network_status}`.
+- **Formatting/unit helpers:** `{size}`, `{d}` (duration), `{ff}`, `{f%}`, `{fcf}`, `{lower}`, `{upper}`, `{title}`.
+- **Provider tokens:** providers can register their own tokens (for example `{provider.calc.result}`, `{provider.calc.last_result}`).
+
+Current limitation: the placeholder format is currently set in code (`src/ui/_query_box/query_box.py`), not by a user config setting yet. Binding the format to config is planned.
+
+## Developer notes
+
+Implemented in `src/ui/_query_box/_placeholder_formatter.py`. Tokens are registered through `src/query_placeholder_tokens.py` via `register_query_placeholder_token()`. Each token can define update interval, fallback, and optional argument handling. `QueryBox` owns a `PlaceholderFormatter` and repaints when `updated` fires.
+"""
+
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace

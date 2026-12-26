@@ -31,6 +31,14 @@ repos:
         stages: [pre-commit]
         # args: [--fix]
 
+      - id: generate-features
+        name: generate features (validate + local preview)
+        entry: uv run python scripts/generate_features.py
+        language: system
+        files: ^(src/.*\.py|docs/ROADMAP\.md|scripts/generate_features\.py)$
+        pass_filenames: false
+        stages: [pre-commit]
+
       # - id: mypy
       #   name: mypy
       #   entry: mypy

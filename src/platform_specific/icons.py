@@ -1,4 +1,37 @@
-"""Icon loading that hides the Windows shell APIs from the rest of the UI."""
+"""Icon loading that hides platform icon APIs from the rest of the UI.
+
+feature: icon-loading
+title: Icon loading
+status: implemented
+summary: Results show real icons loaded through a platform-aware icon system.
+
+## Details
+
+Icons are loaded automatically for results that provide an `IconLoadMethod`. How loading works depends on platform and method:
+
+- **Windows** (`src/platform_specific/windows/icons.py`): uses Win32 shell APIs (`SHGetFileInfoW`) to fetch file icons as `QImage` (thread-safe). Supports real file icons, generic type icons, and packaged/UWP app icons via App User Model ID.
+- **Linux** (`src/platform_specific/linux/icons.py`): resolves icon names through `QIcon.fromTheme()` (freedesktop icon theme lookup) and can load icon/image files from a path. The app provider resolves `.desktop` `Icon=` names to usable icon sources.
+- **Common methods** (`src/data_objects.py` `LoadMethod` / `IconLoadMethod`): `win32api`, `win32api_generic`, `win32api_windows_app`, `load_file`, `linux_find`, `q_file_icon_provider`, `from_q_mime_type`, `default`, `loading`. Results pass an `IconLoadMethod` (with optional file path / app id / icon name); the UI/icon widget handles loading state and fallback.
+
+This is automatic for built-in app results and recent-file results (recent files use MIME-type icon lookup when possible).
+
+## Developer notes
+
+`src/platform_specific/icons.py` is the facade that selects the platform implementation. `IconLoadMethod` is a lightweight cached descriptor in `src/data_objects.py`. `src/shared_ui_elements/icon.py` renders icon state (loading/default/loaded) and caching.
+
+feature: segoe-icon-support
+title: Nerd font icon support
+status: planned
+summary: Add a Nerd Font icon source for results and UI elements.
+
+## Details
+
+Planned. This would allow using Nerd Font glyphs as icons in addition to platform/file icons.
+
+## Developer notes
+
+Would add a Nerd Font load method to `IconLoadMethod`/`LoadMethod` and render glyphs in the icon system.
+"""
 
 from __future__ import annotations
 

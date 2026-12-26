@@ -1,32 +1,52 @@
 """Read an app's recently used files from user-configured methods.
 
-The list of methods lives in ``recent_fetch_methods.json`` inside Prospero's config
-directory. It is created with a default on first import::
+feature: recent-files
+title: Recent files
+status: implemented
+summary: Show recently used files as extra results, so you can reopen them quickly.
 
-    [
-        {"app": null, "mode": "pyp", "command": "/path/to/recent_script.py"}
-    ]
+## Details
 
-Each entry describes one source of recent files. ``app`` is the app id or path the entry
-belongs to, or ``null`` when the method returns recent files for every app. ``mode`` and
-``command`` are interpreted as:
+Recent-file results come from `recent_fetch_methods.json` in Prospero's config directory (`~/.config/Prospero` on Linux, `%USERPROFILE%\\.config\\Prospero` on Windows). Prospero creates this file on first use with a default method pointing to the built-in platform recent-fetch script.
 
-* ``shell``: run ``command`` and parse its stdout as JSON. A string command goes through
-  the shell; a list is executed directly.
-* ``pys``: evaluate ``command`` as a Python expression whose value is JSON text.
-* ``pyp``: execute the Python file at ``command`` and parse its stdout as JSON. A file
-  consisting of a single expression may also return JSON text directly.
+Config format (a JSON list of method objects):
 
-Every method must produce JSON shaped like a list of :class:`RecentFileInfo` objects,
-using the fields ``app`` (which app the file belongs to), ``name`` (the label shown in the
-UI), ``file`` (the file path), and ``command`` (how to open the file).
+```json
+[
+  {"app": null, "mode": "pyp", "command": "/path/to/recent_script.py"}
+]
+```
 
-Results are cached per method. :func:`get_recents` reuses both the parsed method list and
-the per-method results unless it is called with ``use_cache=False``.
+Fields:
+- `app`: app id/path this method belongs to, or `null` to return recents for all apps.
+- `mode`: how `command` is executed.
+- `command`: shell command, inline Python expression, or Python script path (depends on `mode`).
 
-.. warning::
-    ``shell`` and the Python modes execute content from the config file. Only keep
-    trusted commands and scripts in ``recent_fetch_methods.json``.
+Modes:
+- `shell`: run `command` and parse stdout as JSON. A string command is run through the shell; a list is executed directly.
+- `pys`: evaluate `command` as a Python expression whose value must be JSON text.
+- `pyp`: execute the Python file at `command` and parse stdout as JSON. If the file is a single expression, its evaluated string value may be returned directly.
+
+Each method must output JSON as a list of objects with these fields:
+
+```json
+[
+  {"app": "firefox", "name": "notes.txt", "file": "/home/user/notes.txt", "command": "xdg-open /home/user/notes.txt"}
+]
+```
+
+- `app`: which app the file belongs to (matched to known apps when possible).
+- `name`: label shown in the UI.
+- `file`: file path.
+- `command`: command used to open the file.
+
+Results appear as recent-file entries in app results (for example `App Name -> file`). The parsed config and per-method results are cached unless reloaded with `use_cache=False`.
+
+Security: `shell`, `pys`, and `pyp` execute content from the config file. Only keep trusted commands/scripts in `recent_fetch_methods.json`.
+
+## Developer notes
+
+`src/providers/application_provider/_recent_fetch.py` loads/validates config via Pydantic models, executes methods (`_fetch_data_from_shell`, `_evaluate_python`, `_run_python_script`), and caches per method. Default platform scripts come from `scripts/recent_fetch/<platform>.py` and are installed to the data dir. `AppProvider`/`RecentInfoFetcher` merge recent items into app results; icons are resolved from the file MIME type when possible.
 """
 
 import ast

@@ -1,3 +1,17 @@
+r"""feature: toml-config-file
+title: TOML config file
+status: implemented
+summary: All settings live in one readable file.
+
+## Details
+
+Settings are stored in `%USERPROFILE%\.config\Prospero\Prospero.toml` on Windows and `~/.config/Prospero/Prospero.toml` on Linux, and created with defaults on first run. Pass `--config <path>` to use a different file.
+
+## Developer notes
+
+`src/configs/_configs.py` defines the `Configs` model using `pydantic` and `pydantic-settings`, with a TOML source and `tomli-w` for writing. A singleton `CONFIGS` is created at import.
+"""
+
 from collections.abc import Callable, Generator
 from typing import Annotated, Any, ClassVar, cast, override
 

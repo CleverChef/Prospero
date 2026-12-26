@@ -1,3 +1,17 @@
+"""feature: version
+title: Version
+status: implemented
+summary: See the current version.
+
+## Details
+
+Type `Version`; the result describes the running version.
+
+## Developer notes
+
+Reads `VERSION` from `src/constants.py`.
+"""
+
 # NOTE: Avoid importing too much because this will be imported on --schtasks-handler mode.
 import sys
 from datetime import datetime

@@ -1,3 +1,36 @@
+"""feature: terminal-mode
+title: Terminal mode
+status: implemented
+summary: Run Prospero inside a terminal instead of as a window.
+
+## Details
+
+_This was implemented for debug and kept it for anyone needs it for some reason._
+
+```sh
+prospero --cli
+```
+
+Type a query, press Enter to run the first result, and press `Ctrl + C` to quit. Matched text is shown in green.
+
+## Developer notes
+
+`main.cli()` in `src/main.py` renders results to stdout using ANSI codes and reads input with `msvcrt` on Windows and `termios`/`tty` elsewhere. It reuses the same providers as the window, so both modes stay in sync.
+
+feature: tray-icon
+title: Tray icon
+status: implemented
+summary: Prospero lives in the system tray while it is running.
+
+## Details
+
+Look for the Prospero icon in the notification area (Windows) or the status area (Linux). It keeps the app in the background and gives a place to interact with it without the main window being open.
+
+## Developer notes
+
+Created in `src/main.py` alongside the `QApplication`, using the icon files in `assets/icon/`. On Linux this needs a desktop with a status-notifier host; on GNOME you may need the AppIndicator extension.
+"""
+
 import atexit
 import sys
 from typing import TYPE_CHECKING

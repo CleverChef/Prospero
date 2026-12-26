@@ -1,3 +1,17 @@
+"""feature: config-inheritance-and-dependencies
+title: Config inheritance and dependencies
+status: planned
+summary: Let settings inherit values and show or hide based on other settings.
+
+## Details
+
+Planned as part of the settings window.
+
+## Developer notes
+
+The config UI metadata already supports a `show` condition and `changed` hooks. Deeper inheritance and dependency rules are still open questions.
+"""
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from dataclasses import field as dc_field
