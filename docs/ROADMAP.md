@@ -28,47 +28,61 @@ Roadmap-only entries carry their own `title`, `summary`, `how`, and `dev` fields
 
 ## global-hotkey
 category: Using Prospero
+related: tray-icon, the-main-window
 
 ## the-main-window
 category: Using Prospero
+related: global-hotkey, open-and-close-animation, window-position-and-size, window-commands, font-customization, window-shadow, remember-window-position, result-count-token
 
 ## fuzzy-search
 category: Using Prospero
+related: pluggable-providers, result-navigation, everything-search
 
 ## result-navigation
 category: Using Prospero
+related: fuzzy-search, running-a-result, scroll-to-the-focused-result, focused-result-bar, suggestions-and-autofill, vim-mode
 
 ## running-a-result
 category: Using Prospero
+related: result-navigation, pluggable-providers, terminal-mode, vim-mode
 
 ## terminal-mode
 category: Using Prospero
+related: running-a-result, custom-shell-tokens, terminal-shell-provider, multi-command
 
 ## tray-icon
 category: Using Prospero
+related: global-hotkey, auto-start-on-login
 
 ## auto-start-on-login
 category: Using Prospero
+related: tray-icon, scheduled-startup-tasks
 
 ## pluggable-providers
 category: Providers
+related: threaded-search, custom-result-widgets, enable-or-disable-a-provider, fuzzy-search, running-a-result, one-dataclass-for-results-and-choices, passing-data-between-providers, maximum-results, volume-provider, color-provider, share-provider, lyrics-provider, optional-dependency-manager
 
 ## enable-or-disable-a-provider
 category: Providers
+related: pluggable-providers, settings-window
 
 ## one-dataclass-for-results-and-choices
 category: Providers
+related: pluggable-providers, custom-result-widgets
 
 ## threaded-search
 category: Providers
+related: pluggable-providers, loading-animation, maximum-results, lower-memory-use
 
 
 ## custom-result-widgets
 category: Providers
+related: pluggable-providers, one-dataclass-for-results-and-choices
 
 
 ## passing-data-between-providers
 category: Providers
+related: pluggable-providers, query-presets
 title: Passing data between providers
 summary: A shared "payload" so one provider can hand a value to another.
 how:
@@ -78,30 +92,39 @@ dev:
 
 ## basic-arithmetic
 category: Calculator
+related: readable-numbers, multiple-calculations, unit-conversion, graph-calculator, comparing-values, roman-numerals
 
 ## readable-numbers
 category: Calculator
+related: basic-arithmetic, scientific-notation, friendlier-output
 
 ## scientific-notation
 category: Calculator
+related: readable-numbers, different-number-bases
 
 ## different-number-bases
 category: Calculator
+related: scientific-notation, custom-number-bases, roman-numerals
 
 ## multiple-calculations
 category: Calculator
+related: basic-arithmetic, copy-the-answer
 
 ## unit-conversion
 category: Calculator
+related: basic-arithmetic, custom-functions-constants-and-units
 
 ## copy-the-answer
 category: Calculator
+related: multiple-calculations, last-answer-token
 
 ## custom-number-bases
 category: Calculator
+related: different-number-bases, custom-functions-constants-and-units
 
 ## graph-calculator
 category: Calculator
+related: basic-arithmetic, value-charts
 title: Graph calculator
 summary: Draw functions as graphs.
 how:
@@ -111,12 +134,15 @@ dev:
 
 ## comparing-values
 category: Calculator
+related: basic-arithmetic, friendlier-output, value-charts
 
 ## friendlier-output
 category: Calculator
+related: comparing-values, readable-numbers
 
 ## custom-functions-constants-and-units
 category: Calculator
+related: unit-conversion, custom-number-bases
 title: Custom functions, constants, and units
 summary: Add your own functions, constants, and units.
 how:
@@ -126,12 +152,15 @@ dev:
 
 ## last-answer-token
 category: Calculator
+related: copy-the-answer, provider-defined-placeholder-tokens
 
 ## roman-numerals
 category: Calculator
+related: different-number-bases, basic-arithmetic
 
 ## value-charts
 category: Calculator
+related: graph-calculator, comparing-values
 title: Value charts
 summary: Draw a small chart for functions like `min` and `max` to show the values visually.
 how:
@@ -142,21 +171,27 @@ dev:
 
 ## launch-applications
 category: Applications
+related: app-icons, recent-files, search-shortcuts-by-path, deduplicate-apps, open-a-file-with-an-app, icon-caching, tags-and-aliases, file-system-provider
 
 ## app-icons
 category: Applications
+related: launch-applications, icon-loading
 
 ## recent-files
 category: Applications
+related: launch-applications, open-a-file-with-an-app
 
 ## search-shortcuts-by-path
 category: Applications
+related: launch-applications, deduplicate-apps
 
 ## deduplicate-apps
 category: Applications
+related: search-shortcuts-by-path, launch-applications
 
 ## open-a-file-with-an-app
 category: Applications
+related: recent-files, launch-applications
 title: Open a file with an app
 summary: A bridge between the application provider and the planned file-system provider.
 how:
@@ -166,33 +201,43 @@ dev:
 
 ## quit
 category: Commands & Power
+related: restart, shut-down
 
 ## shut-down
 category: Commands & Power
+related: restart, quit, goodbye-message-on-shutdown, logout
 
 ## restart
 category: Commands & Power
+related: shut-down, quit, goodbye-message-on-shutdown
 
 ## hibernate
 category: Commands & Power
+related: sleep, lock
 
 ## sleep
 category: Commands & Power
+related: hibernate, lock
 
 ## lock
 category: Commands & Power
+related: sleep, logout, hibernate
 
 ## check-for-updates
 category: Commands & Power
+related: auto-updater, version
 
 ## scheduled-startup-tasks
 category: Commands & Power
+related: auto-start-on-login, custom-commands, timed-commands
 
 ## version
 category: Commands & Power
+related: check-for-updates, changelog-after-update
 
 ## timed-commands
 category: Using Prospero
+related: scheduled-startup-tasks, custom-commands
 title: Timed commands
 summary: Trigger any result after a delay.
 how:
@@ -203,45 +248,59 @@ dev:
 
 ## goodbye-message-on-shutdown
 category: Commands & Power
+related: shut-down, restart
 
 ## logout
 category: Commands & Power
+related: lock, shut-down
 
 ## custom-commands
 category: Commands & Power
+related: scheduled-startup-tasks, window-commands, timed-commands, volume-provider, multi-command
 
 ## window-commands
 category: Commands & Power
+related: custom-commands, the-main-window
 
 ## system-dark-light-mode
 category: Appearance & Themes
+related: custom-themes, global-color-calculator
 
 ## custom-themes
 category: Appearance & Themes
+related: system-dark-light-mode, animated-theme-change, global-color-calculator, font-customization
 
 ## global-color-calculator
 category: Appearance & Themes
+related: system-dark-light-mode, custom-themes, color-provider
 
 ## animated-theme-change
 category: Appearance & Themes
+related: custom-themes, open-and-close-animation
 
 ## font-customization
 category: Appearance & Themes
+related: custom-themes, the-main-window, segoe-icon-support
 
 ## window-shadow
 category: Appearance & Themes
+related: the-main-window, open-and-close-animation
 
 ## toml-config-file
 category: Configuration & Settings
+related: per-feature-config-files, config-auto-reload, every-config-as-a-command-line-argument, config-inheritance-and-dependencies, @command_line
 
 ## per-feature-config-files
 category: Configuration & Settings
+related: toml-config-file, config-inheritance-and-dependencies
 
 ## config-auto-reload
 category: Configuration & Settings
+related: toml-config-file, settings-window, every-config-as-a-command-line-argument
 
 ## maximum-results
 category: Configuration & Settings
+related: pluggable-providers, threaded-search
 title: Maximum results
 status: planned
 summary: Control how many results a provider returns.
@@ -252,12 +311,15 @@ dev:
 
 ## window-position-and-size
 category: Configuration & Settings
+related: remember-window-position, the-main-window
 
 ## every-config-as-a-command-line-argument
 category: Configuration & Settings
+related: toml-config-file, config-auto-reload, @command_line
 
 ## settings-window
 category: Configuration & Settings
+related: config-auto-reload, enable-or-disable-a-provider, @future_ideas
 title: Settings window
 summary: A proper window for editing settings instead of the file.
 how:
@@ -267,33 +329,41 @@ dev:
 
 ## config-inheritance-and-dependencies
 category: Configuration & Settings
+related: per-feature-config-files, toml-config-file
 
 
 
 
 ## open-and-close-animation
 category: Window & UI
+related: the-main-window, animated-theme-change, window-shadow
 
 ## focused-result-bar
 category: Window & UI
+related: result-navigation, scroll-to-the-focused-result
 
 ## scroll-to-the-focused-result
 category: Window & UI
+related: result-navigation, focused-result-bar
 
 ## remember-window-position
 category: Window & UI
+related: window-position-and-size, the-main-window
 
 ## suggestions-and-autofill
 category: Window & UI
+related: customizable-placeholder, result-navigation, query-presets
 
 
 
 
 ## changelog-after-update
 category: Window & UI
+related: auto-updater, version
 
 ## customizable-placeholder
 category: Query Box
+related: provider-defined-placeholder-tokens, suggestions-and-autofill, result-count-token, provider-count-token, custom-shell-tokens, query-presets
 
 
 
@@ -301,19 +371,24 @@ category: Query Box
 
 ## loading-animation
 category: Query Box
+related: threaded-search, icon-loading
 
 ## result-count-token
 category: Query Box
+related: customizable-placeholder, provider-count-token
 
 ## provider-count-token
 category: Query Box
+related: result-count-token, customizable-placeholder
 
 
 ## custom-shell-tokens
 category: Query Box
+related: customizable-placeholder, terminal-mode, terminal-shell-provider
 
 ## query-presets
 category: Query Box
+related: customizable-placeholder, suggestions-and-autofill, passing-data-between-providers
 title: Query presets
 summary: Save and reuse favourite queries.
 how:
@@ -323,40 +398,51 @@ dev:
 
 ## provider-defined-placeholder-tokens
 category: Query Box
+related: customizable-placeholder, last-answer-token
 
 
 ## icon-loading
 category: Icons
+related: icon-caching, loading-spinner-and-default-icon, app-icons, loading-animation, segoe-icon-support
 
 ## loading-spinner-and-default-icon
 category: Icons
+related: icon-loading, icon-caching
 
 ## icon-caching
 category: Icons
+related: icon-loading, launch-applications, loading-spinner-and-default-icon, lower-memory-use
 
 ## segoe-icon-support
 category: Icons
+related: icon-loading, font-customization
 
 
 ## auto-updater
 category: Online, Updates & Offline
+related: check-for-updates, custom-update-server, changelog-after-update, network-client
 
 ## custom-update-server
 category: Online, Updates & Offline
+related: auto-updater, offline-mode
 
 ## offline-mode
 category: Online, Updates & Offline
+related: network-client, custom-update-server, optional-dependency-manager
 
 ## network-client
 category: Online, Updates & Offline
+related: offline-mode, auto-updater, lyrics-provider
 
 
 
 ## @command_line
 category: Command Line
+related: every-config-as-a-command-line-argument, toml-config-file
 
 ## everything-search
 category: Integrations
+related: file-system-provider, fuzzy-search
 title: Everything search
 summary: Use the Everything tool to search files quickly.
 how:
@@ -366,6 +452,7 @@ dev:
 
 ## clipboard-monitoring
 category: Integrations
+related: share-provider, tags-and-aliases
 title: Clipboard monitoring
 summary: Watch the clipboard and offer quick actions for what it holds.
 how:
@@ -375,6 +462,7 @@ dev:
 
 ## tags-and-aliases
 category: Integrations
+related: launch-applications, clipboard-monitoring
 title: Tags and aliases
 summary: Search results by tag or alias instead of only by name.
 how:
@@ -384,6 +472,7 @@ dev:
 
 ## file-system-provider
 category: Planned Providers
+related: everything-search, launch-applications
 title: File System Provider
 summary: Browse files and folders from the launcher.
 how:
@@ -393,6 +482,7 @@ dev:
 
 ## volume-provider
 category: Planned Providers
+related: custom-commands, pluggable-providers
 title: Volume Provider
 summary: Adjust system and per-app volume.
 how:
@@ -402,6 +492,7 @@ dev:
 
 ## color-provider
 category: Planned Providers
+related: global-color-calculator, pluggable-providers
 title: Color Provider
 summary: Deal with colors: pick, convert, and mix them.
 how:
@@ -411,6 +502,7 @@ dev:
 
 ## terminal-shell-provider
 category: Planned Providers
+related: terminal-mode, custom-shell-tokens
 title: Terminal / Shell Provider
 summary: Run commands and watch their output live.
 how:
@@ -420,6 +512,7 @@ dev:
 
 ## share-provider
 category: Planned Providers
+related: clipboard-monitoring, pluggable-providers
 title: Share Provider
 summary: Share content to other apps, such as a messaging app.
 how:
@@ -429,6 +522,7 @@ dev:
 
 ## lyrics-provider
 category: Planned Providers
+related: pluggable-providers, network-client
 title: Lyrics Provider
 summary: Show lyrics for the song that is playing.
 how:
@@ -440,9 +534,11 @@ dev:
 
 ## optional-dependency-manager
 category: Performance & Internals
+related: offline-mode, pluggable-providers
 
 ## lower-memory-use
 category: Performance & Internals
+related: threaded-search, icon-caching, @known_issues
 title: Lower memory use
 status: in progress
 summary: Reduce how much memory the app uses.
@@ -454,6 +550,7 @@ dev:
 
 ## vim-mode
 category: Performance & Internals
+related: result-navigation, running-a-result
 title: VIM mode
 summary: Edit the query and select results with VIM-style keys.
 how:
@@ -463,9 +560,11 @@ dev:
 
 ## multi-command
 category: Performance & Internals
+related: custom-commands, terminal-mode
 
 ## @known_issues
 category: Known Issues
+related: @future_ideas, lower-memory-use
 title: Known Issues
 summary: These are bugs or rough edges that are still open.
 label: Open issues
@@ -478,6 +577,7 @@ how:
 
 ## @future_ideas
 category: Future Ideas
+related: @known_issues, settings-window
 title: Future Ideas
 summary: Ideas that are interesting but not planned yet.
 label: Open ideas

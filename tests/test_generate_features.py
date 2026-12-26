@@ -188,3 +188,106 @@ def test_source_without_roadmap_entry_is_rejected(tmp_path: Path, monkeypatch: p
     docs = gf.parse_roadmap(roadmap_path)
     with pytest.raises(gf.DocsError, match="no entry in docs/ROADMAP.md"):
         gf.parse_source_docstrings(docs)
+
+
+def test_related_links_and_anchor() -> None:
+    docs = gf.Docs(
+        categories=[gf.Category("Commands & Power")],
+        entries=[
+            gf.Entry(
+                id="quit",
+                category="Commands & Power",
+                title="Quit",
+                summary="Close Prospero.",
+                status="implemented",
+                source="roadmap:ROADMAP.md#quit",
+                index=0,
+                field_sources={"category": "roadmap:ROADMAP.md#quit", "title": "src/a.py:1"},
+            ),
+            gf.Entry(
+                id="restart",
+                category="Commands & Power",
+                title="Restart",
+                summary="Restart computer.",
+                status="implemented",
+                related=["quit"],
+                source="roadmap:ROADMAP.md#restart",
+                index=1,
+                field_sources={"category": "roadmap:ROADMAP.md#restart", "title": "src/b.py:1", "related": "src/b.py:1"},
+            ),
+        ],
+    )
+    out = gf.render(docs)
+    assert '<a id="restart"></a>' in out
+    assert "**Related:** [Quit](#quit)" in out
+
+
+def test_related_unknown_id_fails(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    roadmap = tmp_path / "ROADMAP.md"
+    roadmap.write_text(
+        """## @categories
+1. Commands & Power
+
+## quit
+category: Commands & Power
+title: Quit
+status: implemented
+summary: Close it.
+related: missing
+""",
+        encoding="utf-8",
+    )
+    docs = gf.parse_roadmap(roadmap)
+    old_root, old_roadmap, old_src = gf.ROOT, gf.ROADMAP, gf.SRC
+    gf.ROOT, gf.ROADMAP, gf.SRC = tmp_path, roadmap, src
+    try:
+        with pytest.raises(gf.DocsError, match="unknown related feature"):
+            gf.parse_source_docstrings(docs)
+    finally:
+        gf.ROOT, gf.ROADMAP, gf.SRC = old_root, old_roadmap, old_src
+
+
+def test_related_merges_roadmap_and_docstring(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    roadmap = tmp_path / "ROADMAP.md"
+    write_sources(
+        tmp_path,
+        source="""\"\"\"feature: alpha
+title: Alpha
+status: implemented
+summary: A.
+related: beta
+\"\"\"
+""",
+        roadmap="""## @categories
+1. Commands & Power
+
+## alpha
+category: Commands & Power
+related: gamma
+
+## beta
+category: Commands & Power
+title: Beta
+status: implemented
+summary: B.
+
+## gamma
+category: Commands & Power
+title: Gamma
+status: implemented
+summary: G.
+""",
+    )
+    old_root, old_roadmap, old_src = gf.ROOT, gf.ROADMAP, gf.SRC
+    gf.ROOT, gf.ROADMAP, gf.SRC = tmp_path, roadmap, src
+    try:
+        docs = gf.parse_roadmap(roadmap)
+        gf.parse_source_docstrings(docs)
+    finally:
+        gf.ROOT, gf.ROADMAP, gf.SRC = old_root, old_roadmap, old_src
+    alpha = next(entry for entry in docs.entries if entry.id == "alpha")
+    assert alpha.related == ["gamma", "beta"]
+    assert alpha.field_sources["related"] == "roadmap:ROADMAP.md#alpha; src/feature.py:1"

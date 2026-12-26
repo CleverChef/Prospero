@@ -30,6 +30,7 @@ FIELDS = {
     "dev",
     "canceled",
     "label",
+    "related",
 }
 SECTIONS = {"Details", "Developer notes"}
 
@@ -48,6 +49,7 @@ class Entry:
     how: str = ""
     dev: str = ""
     label: str = "Details"
+    related: list[str] = field(default_factory=list)
     source: str = ""
     section: bool = False
     stub: bool = False
@@ -78,6 +80,16 @@ def dedent_lines(lines: list[str]) -> str:
     indents = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
     indent = min(indents) if indents else 0
     return "\n".join(line[indent:] if len(line) >= indent else line for line in lines).strip("\n")
+
+
+def parse_related(value: str) -> list[str]:
+    items: list[str] = []
+    for part in re.split(r"[\s,]+", value.strip()):
+        if not part:
+            continue
+        if part not in items:
+            items.append(part)
+    return items
 
 
 def parse_fields(lines: list[str], where: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -160,8 +172,9 @@ def parse_roadmap(path: Path) -> Docs:
             "Details", sections.get("How to use", values.get("details", values.get("how", "")))
         )
         dev = sections.get("Developer notes", values.get("dev", ""))
+        related = parse_related(values.get("related", ""))
         field_sources: dict[str, str] = {}
-        for key in ("category", "title", "summary", "status", "canceled", "label"):
+        for key in ("category", "title", "summary", "status", "canceled", "label", "related"):
             if key in values:
                 field_sources[key] = where
         if (
@@ -184,6 +197,7 @@ def parse_roadmap(path: Path) -> Docs:
                     how=how,
                     dev=dev,
                     label=values.get("label", "Details"),
+                    related=related,
                     source=where,
                     section=True,
                     field_sources=field_sources,
@@ -205,6 +219,7 @@ def parse_roadmap(path: Path) -> Docs:
                         how=how,
                         dev=dev,
                         label=values.get("label", "Details"),
+                        related=related,
                         source=where,
                         stub=not field_sources,
                         index=index,
@@ -227,6 +242,7 @@ def parse_roadmap(path: Path) -> Docs:
                         how=how,
                         dev=dev,
                         label=values.get("label", "Details"),
+                        related=related,
                         source=where,
                         index=index,
                         field_sources=field_sources,
@@ -283,7 +299,7 @@ def parse_source_docstrings(docs: Docs) -> None:
                     raise DocsError(f"duplicate source docstring for '{feature_id}' at {where}")
 
                 field_sources: dict[str, str] = {}
-                for key in ("category", "title", "summary", "status", "canceled", "label"):
+                for key in ("category", "title", "summary", "status", "canceled", "label", "related"):
                     if key in values:
                         field_sources[key] = where
                 if (
@@ -312,6 +328,7 @@ def parse_source_docstrings(docs: Docs) -> None:
                     how=sections.get("Details", sections.get("How to use", "")),
                     dev=sections.get("Developer notes", ""),
                     label=values.get("label", "Details"),
+                    related=parse_related(values.get("related", "")),
                     source=where,
                     field_sources=field_sources,
                 )
@@ -340,17 +357,29 @@ def parse_source_docstrings(docs: Docs) -> None:
             how=roadmap_entry.how,
             dev=roadmap_entry.dev,
             label=roadmap_entry.label,
+            related=list(roadmap_entry.related),
             source=roadmap_entry.source,
             section=roadmap_entry.section,
             index=roadmap_entry.index,
             field_sources=dict(roadmap_entry.field_sources),
         )
 
-        for name in ("category", "title", "summary", "status", "canceled", "how", "dev", "label"):
+        for name in ("category", "title", "summary", "status", "canceled", "how", "dev", "label", "related"):
             if name not in source_entry.field_sources:
                 continue
             old_source = merged.field_sources.get(name)
             new_source = source_entry.field_sources[name]
+            if name == "related":
+                combined: list[str] = []
+                for rid in [*merged.related, *source_entry.related]:
+                    if rid not in combined:
+                        combined.append(rid)
+                merged.related = combined
+                if old_source and old_source != new_source:
+                    merged.field_sources[name] = f"{old_source}; {new_source}"
+                else:
+                    merged.field_sources[name] = new_source
+                continue
             if old_source and old_source != new_source:
                 print(
                     f"warning: '{feature_id}' field '{name}' from {old_source} is replaced by docstring {new_source}; "
@@ -383,6 +412,15 @@ def parse_source_docstrings(docs: Docs) -> None:
         if entry.id in ids:
             raise DocsError(f"duplicate feature id '{entry.id}'")
         ids.add(entry.id)
+
+    for entry in docs.entries + docs.sections:
+        for related_id in entry.related:
+            if related_id == entry.id:
+                raise DocsError(f"'{entry.id}' cannot list itself in related")
+            if related_id not in ids:
+                raise DocsError(
+                    f"'{entry.id}' has unknown related feature '{related_id}' (from {entry.field_sources.get('related', entry.source)})"
+                )
 
 
 def slug(title: str) -> str:
@@ -432,7 +470,14 @@ def render_sources(entry: Entry) -> str:
     )
 
 
-def render_entry(entry: Entry) -> list[str]:
+def render_related(entry: Entry, titles: dict[str, str]) -> str:
+    if not entry.related:
+        return ""
+    links = [f"[{titles.get(rid, rid)}](#{rid})" for rid in entry.related]
+    return "**Related:** " + ", ".join(links)
+
+
+def render_entry(entry: Entry, titles: dict[str, str]) -> list[str]:
     status = entry.status or ("canceled" if entry.canceled else "planned")
     summary = entry.summary
     if entry.canceled:
@@ -448,16 +493,24 @@ def render_entry(entry: Entry) -> list[str]:
         body_parts.append(
             f"<details>\n<summary><b>Developer notes</b></summary>\n\n{entry.dev}\n</details>"
         )
+    related = render_related(entry, titles)
+    if related:
+        body_parts.append(related)
     sources = render_sources(entry)
     if sources:
         body_parts.append(sources)
     body = "\n\n".join(body_parts) if body_parts else "_No details yet._"
 
-    return ["<details>", f"<summary>{label}</summary>", "", body, "\n---\n</details>", ""]
+    return [f'<a id="{entry.id}"></a>', "<details>", f"<summary>{label}</summary>", "", body, "\n---\n</details>", ""]
 
 
-def render_section(entry: Entry) -> list[str]:
+def render_section(entry: Entry, titles: dict[str, str]) -> list[str]:
     body_parts: list[str] = []
+    related = render_related(entry, titles)
+    if related:
+        body_parts.append(related)
+    if entry.summary:
+        body_parts.append(entry.summary)
     if entry.how:
         body_parts.append(entry.how)
     if entry.dev:
@@ -468,10 +521,11 @@ def render_section(entry: Entry) -> list[str]:
     if sources:
         body_parts.append(sources)
     body = "\n\n".join(body_parts) if body_parts else "_No details yet._"
-    return ["<details>", f"<summary><b>{entry.label}</b></summary>", "", body, "</details>", ""]
+    return [f'<a id="{entry.id}"></a>', "<details>", f"<summary><b>{entry.label}</b></summary>", "", body, "</details>", ""]
 
 
 def render(docs: Docs) -> str:
+    titles = {entry.id: entry.title for entry in docs.entries + docs.sections}
     lines = [
         "# Prospero — Feature Reference",
         "",
@@ -513,9 +567,9 @@ def render(docs: Docs) -> str:
             lines += [category.description, ""]
         for entry in ordered:
             if entry.category == category.name:
-                lines += render_entry(entry)
+                lines += render_entry(entry, titles)
         for section in sections_by_category.get(category.name, []):
-            lines += render_section(section)
+            lines += render_section(section, titles)
         lines += ["---", ""]
 
     lines += ['<p align="center"><a href="#prospero--feature-reference">Back to top</a></p>', ""]

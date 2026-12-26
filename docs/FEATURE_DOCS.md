@@ -49,6 +49,7 @@ Optional:
 
 - `status: implemented | in progress | in review | planned | canceled` (omit for normal planned entries)
 - `canceled: <reason>` (marks the feature canceled)
+- `related: other-feature-id, another-feature-id` (links to related features)
 - `## Details` / `## Developer notes` section blocks instead of `details:` / `dev:` fields (`how:` is also accepted)
 
 ## Source docstring format
@@ -77,6 +78,7 @@ Rules:
 - `status` is required for source docstrings: `implemented`, `in progress`, `in review`, `planned`, or `canceled`.
 - `title` and `summary` are required unless the roadmap already provides them (prefer defining them in one place).
 - Omit `category` from docstrings when the roadmap already owns it; the generator warns on duplicates.
+- `related` is an optional comma/space-separated list of feature ids; each id must exist. `related` is merged from roadmap and docstring (deduped, roadmap first) so conceptual relations can live in `docs/ROADMAP.md` and implementation relations in docstrings.
 - `canceled` needs a reason. A roadmap-canceled feature cannot be overridden by a non-canceled docstring.
 - Multiple `feature:` blocks may live in one docstring when features are closely related.
 
@@ -86,8 +88,11 @@ Each feature becomes a collapsible entry:
 
 1. Collapsed line: status emoji + bold title + summary.
 2. Body: **Details** (what it does / how to use it).
-3. Nested **Developer notes** (when present).
-4. Nested **Sources** (per-field provenance, for traceability).
+3. **Related** links (when present) to other feature entries.
+4. Nested **Developer notes** (when present).
+5. Nested **Sources** (per-field provenance, for traceability).
+
+Each entry also has a stable HTML anchor (`id="<feature-id>"`) for linking.
 
 Status emojis:
 

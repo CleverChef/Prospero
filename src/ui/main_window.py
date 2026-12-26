@@ -71,6 +71,7 @@ feature: result-count-token
 title: Result count token
 status: implemented
 summary: Insert the number of current results.
+related: the-main-window
 
 ## Details
 
