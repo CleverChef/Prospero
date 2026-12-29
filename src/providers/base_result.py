@@ -61,8 +61,8 @@ class ResultAttributes:
 class BaseResult(ABC):
     text: str
     search_targets: tuple[str, ...] = ()
-    matched: dict[int, tuple[int, Sequence[int]]] = field(default_factory=dict)
-    "tuple[tuple[matched target index, score, highlight indexes]]"
+    matched: tuple[tuple[int, int, Sequence[int]], ...] = ()
+    "tuple[tuple[matched target index, score, highlight indexes]], best first"
     score: int = 0
     description: str | None = None
     attributes: ResultAttributes = field(default_factory=ResultAttributes)
@@ -72,6 +72,32 @@ class BaseResult(ABC):
     "Index of the description in search_targets if it is added."
     icon_load_method: IconLoadMethod = IconLoadMethod(LoadMethod.default)
     result_widget_factory: Callable[[str, "BaseResult"], "BaseResultBoxWidget"] | None = None
+
+    def positions_for(self, target_index: int) -> Sequence[int]:
+        for index, _score, positions in self.matched:
+            if index == target_index:
+                return positions
+        return ()
+
+    def highlighted(self, start: str = "**", end: str = "**") -> str:
+        """Return the best matched target with matched chars wrapped.
+
+        Falls back to `text` when there is no valid match.
+        """
+        if not self.matched:
+            return self.text
+        target_index, _score, positions = self.matched[0]
+        if target_index < 0 or target_index >= len(self.search_targets):
+            return self.text
+        target = self.search_targets[target_index]
+        pos = set(positions)
+        out: list[str] = []
+        for i, ch in enumerate(target):
+            if i in pos:
+                out.append(f"{start}{ch}{end}")
+            else:
+                out.append(ch)
+        return "".join(out)
 
     @abstractmethod
     def execute(self, action: ExecutionAction) -> None:

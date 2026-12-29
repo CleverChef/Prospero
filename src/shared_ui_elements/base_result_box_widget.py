@@ -165,7 +165,7 @@ class ResultBox(BaseResultBoxWidget):
             r = self.result
             if r.description_target_index is not None:
                 desc = self._apply_higlights(
-                    desc, r.matched.get(r.description_target_index, (0, []))[1], QColor(30, 144, 255)
+                    desc, r.positions_for(r.description_target_index), QColor(30, 144, 255)
                 )
             self._description_widget.setText(desc)
             self._description_widget.show()
@@ -174,7 +174,7 @@ class ResultBox(BaseResultBoxWidget):
         r = self.result
         if r.text_target_index is not None:
             name = self._apply_higlights(
-                name, r.matched.get(r.text_target_index, (0, []))[1], QColor(30, 144, 255)
+                name, r.positions_for(r.text_target_index), QColor(30, 144, 255)
             )
         self._name_widget.setText(name)
 

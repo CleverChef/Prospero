@@ -204,9 +204,33 @@ class AppProvider(BaseProvider):
         if self._call_after_fetching is not None:
             self._call_after_fetching()
 
+    @staticmethod
+    def _rank_score(result: AppResult) -> int:
+        """Provider-specific ranking: prefer name matches over description/path."""
+        best = -(10**9)
+        for target_index, raw_score, _positions in result.matched:
+            adjusted = raw_score
+            target = result.search_targets[target_index] if target_index < len(result.search_targets) else ""
+            if target_index == result.text_target_index:
+                adjusted += 10
+                adjusted += max(0, 12 - len(target) // 3)
+            elif target_index == result.description_target_index:
+                # Description/command secondary target: neutral.
+                adjusted += 0
+            else:
+                # Path/app-id/file path: useful but lower priority than name.
+                adjusted -= 4
+            if adjusted > best:
+                best = adjusted
+        return best
+
     @override
     def search(self, query: str) -> Collection[AppResult]:
-        return self.matcher.search(query)
+        results = list(self.matcher.search(query))
+        for result in results:
+            result.score = self._rank_score(result)
+        results.sort(key=lambda r: (-r.score, r.text))
+        return results
 
     @override
     def search_async(

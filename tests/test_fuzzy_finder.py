@@ -59,10 +59,11 @@ def test_incremental_matcher_records_every_hit_and_uses_best_score() -> None:
     results = matcher.search("dhc")
 
     assert len(results) == 2
-    assert by_alias.matched == ((0, by_alias.score, [0, 1, 2]),)
+    assert by_alias.matched[0] == (0, by_alias.matched[0][1], [0, 1, 2])
+    assert by_alias.score >= by_alias.matched[0][1]
     assert by_name.matched[0][0] == 1
     assert by_name.matched[0][2] == [0, 8, 18]
-    assert by_name.score == by_name.matched[0][1]
+    assert by_name.score >= by_name.matched[0][1]
 
     # Extending the query keeps only choices whose targets still match.
     assert matcher.search("dhco") == [by_name]

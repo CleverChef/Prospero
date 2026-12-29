@@ -45,7 +45,6 @@ You do not need to type things exactly. Typing `vsc` can find "Visual Studio Cod
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Protocol
 
 SCORE_MATCH = 16
@@ -62,8 +61,8 @@ NEG_INF = float("-inf")
 class BaseChoice(Protocol):
     search_targets: tuple[str, ...]
     score: int
-    matched: dict[int, tuple[int, Sequence[int]]]
-    """Every matching target as target_index: (score, highlights)."""
+    matched: tuple[tuple[int, int, list[int]], ...]
+    """Every matching target as (target_index, score, highlights), best first."""
 
 
 def _char_class(c: str) -> str:
@@ -179,6 +178,13 @@ def fuzzy_match(
     if query_lower == text_lower:
         best_score += EXACT_MATCH
 
+    # mild quality bonus: prefer tighter/shorter-target matches for same query
+    target_len = max(n, 1)
+    span = (positions[-1] - positions[0] + 1) if positions else 0
+    best_score += int((m / target_len) * 10)  # coverage
+    if span == m:
+        best_score += 4  # contiguous
+
     return int(best_score), positions
 
 
@@ -187,21 +193,21 @@ def fuzzy_match_targets(
     search_targets: tuple[str, ...],
     lowers: tuple[str, ...],
     bonuses: tuple[list[int], ...],
-) -> dict[int, tuple[int, Sequence[int]]]:
+) -> tuple[tuple[int, int, list[int]], ...]:
     """Score every search target and return all hits, best first.
 
     Each hit is (target_index, score, matched_positions). Non-matching targets
     are omitted. Ties are broken by target index so the result is deterministic
     and the first entry is always the best match.
     """
-    matched: dict[int, tuple[int, Sequence[int]]] = {}
+    matched: list[tuple[int, int, list[int]]] = []
     for index, (text, text_lower, bonus) in enumerate(zip(search_targets, lowers, bonuses)):
         result = fuzzy_match(query_lower, text, text_lower, bonus)
         if result is not None:
             score, positions = result
-            matched[index] = (score, positions)
-    matched = dict(sorted(matched.items(), key=lambda item: item[1][0]))
-    return matched
+            matched.append((index, score, positions))
+    matched.sort(key=lambda item: (-item[1], item[0]))
+    return tuple(matched)
 
 
 class IncrementalMatcher[T_CHOICE: BaseChoice]:
@@ -255,11 +261,11 @@ class IncrementalMatcher[T_CHOICE: BaseChoice]:
             )
             if matched:
                 survivors.append(i)
-                choice.score = matched[list(matched.keys())[0]][0]
+                choice.score = matched[0][1]
                 choice.matched = matched
                 results.append(choice)
 
         self._candidates = survivors
         self._last_query = query
-        results.sort(key=lambda r: -r.score)
+        results.sort(key=lambda r: (-r.score, r.search_targets[0] if r.search_targets else ""))
         return results[: self.limit]
