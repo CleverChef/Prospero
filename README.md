@@ -15,7 +15,7 @@
 > [!WARNING]
 > It is still young and under active development, but the core launcher is already usable day to day.
 
-> New here? Take a look at [FEATURES.md](docs/FEATURES.md) for the full list of what works today, what is being built, and what is planned. It is generated from the docstrings next to the source code and the [feature roadmap](docs/ROADMAP.md); please edit those instead of the generated file. See [FEATURE_DOCS.md](docs/FEATURE_DOCS.md) for the docstring/roadmap format.
+> New here? Take a look at [FEATURES.md](docs/FEATURES.md) for the full list of what works today, what is being built, and what is planned. It is generated from the docstrings next to the source code and the [feature roadmap](docs/ROADMAP.md).
 
 <!-- ## Screenshots -->
 
